@@ -45,10 +45,15 @@ protected:
 	
 	void OnAbilityCancel(const FGameplayTag& Tag) const;
 	
+	bool CheckConditionQuery(const FGameplayTag& Tag) const;
+	
 	UFUNCTION()
 	void OnRep_PlayerTag();
 	
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_PlayerTag)
 	FGameplayTag PlayerTag;
+	
+	UPROPERTY(Transient)
+	TMap<FGameplayTag, FGameplayTagQuery> ConditionQueryMap;
 };

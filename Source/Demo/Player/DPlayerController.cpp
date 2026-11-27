@@ -82,6 +82,11 @@ void ADPlayerController::OnRep_PlayerTag()
 			continue;
 		}
 		
+		if (!InputType.RequireConditionQuery.IsEmpty())
+		{
+			ConditionQueryMap.Emplace(Tag, InputType.RequireConditionQuery);
+		}
+		
 		EIC->BindActionValueLambda(Action, ETriggerEvent::Triggered,
 			[this, Tag](const FInputActionValue& Value) -> void
 			{
@@ -102,6 +107,11 @@ void ADPlayerController::OnRep_PlayerTag()
 		{
 			UStaticLib::Log(this, ELogType::Error, FString::Printf(TEXT("%hs: AbilityInput Invalid InputAction"), __FUNCTION__));
 			continue;
+		}
+		
+		if (!AbilityInputType.RequireConditionQuery.IsEmpty())
+		{
+			ConditionQueryMap.Emplace(Tag, AbilityInputType.RequireConditionQuery);
 		}
 		
 		EIC->BindActionValueLambda(AbilityInputType.InputAction, ETriggerEvent::Triggered,
@@ -224,13 +234,17 @@ void ADPlayerController::OnAbilityTrigger(const FGameplayTag& Tag) const
 		UStaticLib::Log(this, ELogType::Error, FString::Printf(TEXT("%hs: Invalid UDAbilitySystemComponent"), __FUNCTION__));
 		return;
 	}
-
 	
 	Asc->AbilityForInputTrigger(Tag);
 }
 
 void ADPlayerController::OnAbilityStart(const FGameplayTag& Tag) const
 {
+	if (!CheckConditionQuery(Tag))
+	{
+		return;
+	}
+
 	UDAbilitySystemComponent* Asc = UStaticLib::GetAscFromActor(PlayerState);
 	if (!IsValid(Asc))
 	{
@@ -243,6 +257,11 @@ void ADPlayerController::OnAbilityStart(const FGameplayTag& Tag) const
 
 void ADPlayerController::OnAbilityCancel(const FGameplayTag& Tag) const
 {
+	if (!CheckConditionQuery(Tag))
+	{
+		return;
+	}
+
 	UDAbilitySystemComponent* Asc = UStaticLib::GetAscFromActor(PlayerState);
 	if (!IsValid(Asc))
 	{
@@ -251,6 +270,19 @@ void ADPlayerController::OnAbilityCancel(const FGameplayTag& Tag) const
 	}
 	
 	Asc->AbilityForInputCancel(Tag);
+}
+
+bool ADPlayerController::CheckConditionQuery(const FGameplayTag& Tag) const
+{
+	const UDAbilitySystemComponent* Asc = UStaticLib::GetAscFromActor(PlayerState);
+	if (!IsValid(Asc))
+	{
+		UStaticLib::Log(this, ELogType::Error, FString::Printf(TEXT("%hs: Invalid UDAbilitySystemComponent"), __FUNCTION__));
+		return false;
+	}
+	
+	const FGameplayTagQuery& ConditionQuery = ConditionQueryMap.FindRef(Tag);
+	return ConditionQuery.IsEmpty() || ConditionQuery.Matches(Asc->GetOwnedGameplayTags());
 }
 
 void ADPlayerController::ClientPostLogin_Implementation()

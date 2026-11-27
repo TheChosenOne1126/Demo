@@ -20,6 +20,9 @@ struct FInputType
 	
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UInputAction> InputAction;
+	
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTagQuery RequireConditionQuery;
 };
 
 USTRUCT(BlueprintType)
