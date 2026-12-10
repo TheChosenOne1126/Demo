@@ -193,14 +193,14 @@ public:
     */
     bool Double(double d)       { Prefix(kNumberType); return EndValue(WriteDouble(d)); }
 
-    bool RawNumber(const Ch* str, SizeType length, bool copy = false) {
+    bool RawNumber(const Ch* str, RapidJson_SizeType length, bool copy = false) {
         RAPIDJSON_ASSERT(str != 0);
         (void)copy;
         Prefix(kNumberType);
         return EndValue(WriteString(str, length));
     }
 
-    bool String(const Ch* str, SizeType length, bool copy = false) {
+    bool String(const Ch* str, RapidJson_SizeType length, bool copy = false) {
         RAPIDJSON_ASSERT(str != 0);
         (void)copy;
         Prefix(kStringType);
@@ -209,7 +209,7 @@ public:
 
 #if RAPIDJSON_HAS_STDSTRING
     bool String(const std::basic_string<Ch>& str) {
-        return String(str.data(), SizeType(str.size()));
+        return String(str.data(), RapidJson_SizeType(str.size()));
     }
 #endif
 
@@ -219,16 +219,16 @@ public:
         return WriteStartObject();
     }
 
-    bool Key(const Ch* str, SizeType length, bool copy = false) { return String(str, length, copy); }
+    bool Key(const Ch* str, RapidJson_SizeType length, bool copy = false) { return String(str, length, copy); }
 
 #if RAPIDJSON_HAS_STDSTRING
     bool Key(const std::basic_string<Ch>& str)
     {
-      return Key(str.data(), SizeType(str.size()));
+      return Key(str.data(), RapidJson_SizeType(str.size()));
     }
 #endif
 
-    bool EndObject(SizeType memberCount = 0) {
+    bool EndObject(RapidJson_SizeType memberCount = 0) {
         (void)memberCount;
         RAPIDJSON_ASSERT(level_stack_.GetSize() >= sizeof(Level)); // not inside an Object
         RAPIDJSON_ASSERT(!level_stack_.template Top<Level>()->inArray); // currently inside an Array, not Object
@@ -243,7 +243,7 @@ public:
         return WriteStartArray();
     }
 
-    bool EndArray(SizeType elementCount = 0) {
+    bool EndArray(RapidJson_SizeType elementCount = 0) {
         (void)elementCount;
         RAPIDJSON_ASSERT(level_stack_.GetSize() >= sizeof(Level));
         RAPIDJSON_ASSERT(level_stack_.template Top<Level>()->inArray);
@@ -374,7 +374,7 @@ protected:
         return true;
     }
 
-    bool WriteString(const Ch* str, SizeType length)  {
+    bool WriteString(const Ch* str, RapidJson_SizeType length)  {
         static const typename OutputStream::Ch hexDigits[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
         static const char escape[256] = {
 #define Z16 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -610,13 +610,13 @@ inline bool Writer<StringBuffer>::ScanWriteUnescapedString(StringStream& is, siz
         const __m128i x = _mm_or_si128(_mm_or_si128(t1, t2), t3);
         unsigned short r = static_cast<unsigned short>(_mm_movemask_epi8(x));
         if (RAPIDJSON_UNLIKELY(r != 0)) {   // some of characters is escaped
-            SizeType len;
+            RapidJson_SizeType len;
 #ifdef _MSC_VER         // Find the index of first escaped
             unsigned long offset;
             _BitScanForward(&offset, r);
             len = offset;
 #else
-            len = static_cast<SizeType>(__builtin_ffs(r) - 1);
+            len = static_cast<RapidJson_SizeType>(__builtin_ffs(r) - 1);
 #endif
             char* q = reinterpret_cast<char*>(os_->PushUnsafe(len));
             for (size_t i = 0; i < len; i++)
@@ -672,7 +672,7 @@ inline bool Writer<StringBuffer>::ScanWriteUnescapedString(StringStream& is, siz
         uint64_t low = vgetq_lane_u64(vreinterpretq_u64_u8(x), 0);   // extract
         uint64_t high = vgetq_lane_u64(vreinterpretq_u64_u8(x), 1);  // extract
 
-        SizeType len = 0;
+        RapidJson_SizeType len = 0;
         bool escaped = false;
         if (low == 0) {
             if (high != 0) {

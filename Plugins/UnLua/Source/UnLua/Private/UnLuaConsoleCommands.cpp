@@ -57,14 +57,14 @@ namespace UnLua
             UE_LOG(LogUnLua, Warning, TEXT("no available lua env found to run file."));
             return;
         }
-
-        const auto& Format = TEXT(R"(
+    	
+    	const auto Chunk = FString::Printf(TEXT(R"(
             local name = "%s"
             package.loaded[name] = nil
             collectgarbage("collect")
             require(name)
-        )");
-        const auto Chunk = FString::Printf(Format, *Args[0]);
+        )"), *Args[0]);
+    	
         Env->DoString(Chunk);
     }
 

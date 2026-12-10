@@ -177,22 +177,22 @@ public:
     virtual void BelowMinimum(uint64_t actual, const SValue& expected, bool exclusive) = 0;
     virtual void BelowMinimum(double actual, const SValue& expected, bool exclusive) = 0;
 
-    virtual void TooLong(const Ch* str, SizeType length, SizeType expected) = 0;
-    virtual void TooShort(const Ch* str, SizeType length, SizeType expected) = 0;
-    virtual void DoesNotMatch(const Ch* str, SizeType length) = 0;
+    virtual void TooLong(const Ch* str, RapidJson_SizeType length, RapidJson_SizeType expected) = 0;
+    virtual void TooShort(const Ch* str, RapidJson_SizeType length, RapidJson_SizeType expected) = 0;
+    virtual void DoesNotMatch(const Ch* str, RapidJson_SizeType length) = 0;
 
-    virtual void DisallowedItem(SizeType index) = 0;
-    virtual void TooFewItems(SizeType actualCount, SizeType expectedCount) = 0;
-    virtual void TooManyItems(SizeType actualCount, SizeType expectedCount) = 0;
-    virtual void DuplicateItems(SizeType index1, SizeType index2) = 0;
+    virtual void DisallowedItem(RapidJson_SizeType index) = 0;
+    virtual void TooFewItems(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) = 0;
+    virtual void TooManyItems(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) = 0;
+    virtual void DuplicateItems(RapidJson_SizeType index1, RapidJson_SizeType index2) = 0;
 
-    virtual void TooManyProperties(SizeType actualCount, SizeType expectedCount) = 0;
-    virtual void TooFewProperties(SizeType actualCount, SizeType expectedCount) = 0;
+    virtual void TooManyProperties(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) = 0;
+    virtual void TooFewProperties(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) = 0;
     virtual void StartMissingProperties() = 0;
     virtual void AddMissingProperty(const SValue& name) = 0;
     virtual bool EndMissingProperties() = 0;
-    virtual void PropertyViolations(ISchemaValidator** subvalidators, SizeType count) = 0;
-    virtual void DisallowedProperty(const Ch* name, SizeType length) = 0;
+    virtual void PropertyViolations(ISchemaValidator** subvalidators, RapidJson_SizeType count) = 0;
+    virtual void DisallowedProperty(const Ch* name, RapidJson_SizeType length) = 0;
 
     virtual void StartDependencyErrors() = 0;
     virtual void StartMissingDependentProperties() = 0;
@@ -205,9 +205,9 @@ public:
     virtual void StartDisallowedType() = 0;
     virtual void AddExpectedType(const typename SchemaType::ValueType& expectedType) = 0;
     virtual void EndDisallowedType(const typename SchemaType::ValueType& actualType) = 0;
-    virtual void NotAllOf(ISchemaValidator** subvalidators, SizeType count) = 0;
-    virtual void NoneOf(ISchemaValidator** subvalidators, SizeType count) = 0;
-    virtual void NotOneOf(ISchemaValidator** subvalidators, SizeType count) = 0;
+    virtual void NotAllOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) = 0;
+    virtual void NoneOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) = 0;
+    virtual void NotOneOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) = 0;
     virtual void Disallowed() = 0;
 };
 
@@ -237,32 +237,32 @@ public:
         return WriteNumber(n);
     }
 
-    bool RawNumber(const Ch* str, SizeType len, bool) {
+    bool RawNumber(const Ch* str, RapidJson_SizeType len, bool) {
         WriteBuffer(kNumberType, str, len * sizeof(Ch));
         return true;
     }
 
-    bool String(const Ch* str, SizeType len, bool) {
+    bool String(const Ch* str, RapidJson_SizeType len, bool) {
         WriteBuffer(kStringType, str, len * sizeof(Ch));
         return true;
     }
 
     bool StartObject() { return true; }
-    bool Key(const Ch* str, SizeType len, bool copy) { return String(str, len, copy); }
-    bool EndObject(SizeType memberCount) { 
+    bool Key(const Ch* str, RapidJson_SizeType len, bool copy) { return String(str, len, copy); }
+    bool EndObject(RapidJson_SizeType memberCount) { 
         uint64_t h = Hash(0, kObjectType);
         uint64_t* kv = stack_.template Pop<uint64_t>(memberCount * 2);
-        for (SizeType i = 0; i < memberCount; i++)
+        for (RapidJson_SizeType i = 0; i < memberCount; i++)
             h ^= Hash(kv[i * 2], kv[i * 2 + 1]);  // Use xor to achieve member order insensitive
         *stack_.template Push<uint64_t>() = h;
         return true;
     }
     
     bool StartArray() { return true; }
-    bool EndArray(SizeType elementCount) { 
+    bool EndArray(RapidJson_SizeType elementCount) { 
         uint64_t h = Hash(0, kArrayType);
         uint64_t* e = stack_.template Pop<uint64_t>(elementCount);
-        for (SizeType i = 0; i < elementCount; i++)
+        for (RapidJson_SizeType i = 0; i < elementCount; i++)
             h = Hash(h, e[i]); // Use hash to achieve element order sensitive
         *stack_.template Push<uint64_t>() = h;
         return true;
@@ -352,12 +352,12 @@ struct SchemaValidationContext {
         if (hasher)
             factory.DestroryHasher(hasher);
         if (validators) {
-            for (SizeType i = 0; i < validatorCount; i++)
+            for (RapidJson_SizeType i = 0; i < validatorCount; i++)
                 factory.DestroySchemaValidator(validators[i]);
             factory.FreeState(validators);
         }
         if (patternPropertiesValidators) {
-            for (SizeType i = 0; i < patternPropertiesValidatorCount; i++)
+            for (RapidJson_SizeType i = 0; i < patternPropertiesValidatorCount; i++)
                 factory.DestroySchemaValidator(patternPropertiesValidators[i]);
             factory.FreeState(patternPropertiesValidators);
         }
@@ -375,14 +375,14 @@ struct SchemaValidationContext {
     void* hasher; // Only validator access
     void* arrayElementHashCodes; // Only validator access this
     ISchemaValidator** validators;
-    SizeType validatorCount;
+    RapidJson_SizeType validatorCount;
     ISchemaValidator** patternPropertiesValidators;
-    SizeType patternPropertiesValidatorCount;
+    RapidJson_SizeType patternPropertiesValidatorCount;
     const SchemaType** patternPropertiesSchemas;
-    SizeType patternPropertiesSchemaCount;
+    RapidJson_SizeType patternPropertiesSchemaCount;
     PatternValidatorType valuePatternValidatorType;
     PatternValidatorType objectPatternValidatorType;
-    SizeType arrayElementIndex;
+    RapidJson_SizeType arrayElementIndex;
     bool* propertyExist;
     bool inArray;
     bool valueUniqueness;
@@ -423,7 +423,7 @@ public:
         patternPropertyCount_(),
         propertyCount_(),
         minProperties_(),
-        maxProperties_(SizeType(~0)),
+        maxProperties_(RapidJson_SizeType(~0)),
         additionalProperties_(true),
         hasDependencies_(),
         hasRequired_(),
@@ -433,12 +433,12 @@ public:
         itemsTuple_(),
         itemsTupleCount_(),
         minItems_(),
-        maxItems_(SizeType(~0)),
+        maxItems_(RapidJson_SizeType(~0)),
         additionalItems_(true),
         uniqueItems_(false),
         pattern_(),
         minLength_(0),
-        maxLength_(~SizeType(0)),
+        maxLength_(~RapidJson_SizeType(0)),
         exclusiveMinimum_(false),
         exclusiveMaximum_(false),
         defaultValueLength_(0)
@@ -513,7 +513,7 @@ public:
             if (allProperties.Size() > 0) {
                 propertyCount_ = allProperties.Size();
                 properties_ = static_cast<Property*>(allocator_->Malloc(sizeof(Property) * propertyCount_));
-                for (SizeType i = 0; i < propertyCount_; i++) {
+                for (RapidJson_SizeType i = 0; i < propertyCount_; i++) {
                     new (&properties_[i]) Property();
                     properties_[i].name = allProperties[i];
                     properties_[i].schema = typeless_;
@@ -524,7 +524,7 @@ public:
         if (properties && properties->IsObject()) {
             PointerType q = p.Append(GetPropertiesString(), allocator_);
             for (ConstMemberIterator itr = properties->MemberBegin(); itr != properties->MemberEnd(); ++itr) {
-                SizeType index;
+                RapidJson_SizeType index;
                 if (FindPropertyIndex(itr->name, &index))
                     schemaDocument->CreateSchema(&properties_[index].schema, q.Append(itr->name, allocator_), itr->value, document);
             }
@@ -546,7 +546,7 @@ public:
         if (required && required->IsArray())
             for (ConstValueIterator itr = required->Begin(); itr != required->End(); ++itr)
                 if (itr->IsString()) {
-                    SizeType index;
+                    RapidJson_SizeType index;
                     if (FindPropertyIndex(*itr, &index)) {
                         properties_[index].required = true;
                         hasRequired_ = true;
@@ -557,13 +557,13 @@ public:
             PointerType q = p.Append(GetDependenciesString(), allocator_);
             hasDependencies_ = true;
             for (ConstMemberIterator itr = dependencies->MemberBegin(); itr != dependencies->MemberEnd(); ++itr) {
-                SizeType sourceIndex;
+                RapidJson_SizeType sourceIndex;
                 if (FindPropertyIndex(itr->name, &sourceIndex)) {
                     if (itr->value.IsArray()) {
                         properties_[sourceIndex].dependencies = static_cast<bool*>(allocator_->Malloc(sizeof(bool) * propertyCount_));
                         std::memset(properties_[sourceIndex].dependencies, 0, sizeof(bool)* propertyCount_);
                         for (ConstValueIterator targetItr = itr->value.Begin(); targetItr != itr->value.End(); ++targetItr) {
-                            SizeType targetIndex;
+                            RapidJson_SizeType targetIndex;
                             if (FindPropertyIndex(*targetItr, &targetIndex))
                                 properties_[sourceIndex].dependencies[targetIndex] = true;
                         }
@@ -595,7 +595,7 @@ public:
                 schemaDocument->CreateSchema(&itemsList_, q, *v, document);
             else if (v->IsArray()) { // Tuple validation
                 itemsTuple_ = static_cast<const Schema**>(allocator_->Malloc(sizeof(const Schema*) * v->Size()));
-                SizeType index = 0;
+                RapidJson_SizeType index = 0;
                 for (ConstValueIterator itr = v->Begin(); itr != v->End(); ++itr, index++)
                     schemaDocument->CreateSchema(&itemsTuple_[itemsTupleCount_++], q.Append(index, allocator_), *itr, document);
             }
@@ -646,12 +646,12 @@ public:
     ~Schema() {
         AllocatorType::Free(enum_);
         if (properties_) {
-            for (SizeType i = 0; i < propertyCount_; i++)
+            for (RapidJson_SizeType i = 0; i < propertyCount_; i++)
                 properties_[i].~Property();
             AllocatorType::Free(properties_);
         }
         if (patternProperties_) {
-            for (SizeType i = 0; i < patternPropertyCount_; i++)
+            for (RapidJson_SizeType i = 0; i < patternPropertyCount_; i++)
                 patternProperties_[i].~PatternProperty();
             AllocatorType::Free(patternProperties_);
         }
@@ -702,12 +702,12 @@ public:
     RAPIDJSON_FORCEINLINE bool EndValue(Context& context) const {
         if (context.patternPropertiesValidatorCount > 0) {
             bool otherValid = false;
-            SizeType count = context.patternPropertiesValidatorCount;
+            RapidJson_SizeType count = context.patternPropertiesValidatorCount;
             if (context.objectPatternValidatorType != Context::kPatternValidatorOnly)
                 otherValid = context.patternPropertiesValidators[--count]->IsValid();
 
             bool patternValid = true;
-            for (SizeType i = 0; i < count; i++)
+            for (RapidJson_SizeType i = 0; i < count; i++)
                 if (!context.patternPropertiesValidators[i]->IsValid()) {
                     patternValid = false;
                     break;
@@ -733,7 +733,7 @@ public:
 
         if (enum_) {
             const uint64_t h = context.factory.GetHashCode(context.hasher);
-            for (SizeType i = 0; i < enumCount_; i++)
+            for (RapidJson_SizeType i = 0; i < enumCount_; i++)
                 if (enum_[i] == h)
                     goto foundEnum;
             context.error_handler.DisallowedValue();
@@ -742,14 +742,14 @@ public:
         }
 
         if (allOf_.schemas)
-            for (SizeType i = allOf_.begin; i < allOf_.begin + allOf_.count; i++)
+            for (RapidJson_SizeType i = allOf_.begin; i < allOf_.begin + allOf_.count; i++)
                 if (!context.validators[i]->IsValid()) {
                     context.error_handler.NotAllOf(&context.validators[allOf_.begin], allOf_.count);
                     RAPIDJSON_INVALID_KEYWORD_RETURN(GetAllOfString());
                 }
         
         if (anyOf_.schemas) {
-            for (SizeType i = anyOf_.begin; i < anyOf_.begin + anyOf_.count; i++)
+            for (RapidJson_SizeType i = anyOf_.begin; i < anyOf_.begin + anyOf_.count; i++)
                 if (context.validators[i]->IsValid())
                     goto foundAny;
             context.error_handler.NoneOf(&context.validators[anyOf_.begin], anyOf_.count);
@@ -759,7 +759,7 @@ public:
 
         if (oneOf_.schemas) {
             bool oneValid = false;
-            for (SizeType i = oneOf_.begin; i < oneOf_.begin + oneOf_.count; i++)
+            for (RapidJson_SizeType i = oneOf_.begin; i < oneOf_.begin + oneOf_.count; i++)
                 if (context.validators[i]->IsValid()) {
                     if (oneValid) {
                         context.error_handler.NotOneOf(&context.validators[oneOf_.begin], oneOf_.count);
@@ -839,14 +839,14 @@ public:
         return CreateParallelValidator(context);
     }
     
-    bool String(Context& context, const Ch* str, SizeType length, bool) const {
+    bool String(Context& context, const Ch* str, RapidJson_SizeType length, bool) const {
         if (!(type_ & (1 << kStringSchemaType))) {
             DisallowedType(context, GetStringString());
             RAPIDJSON_INVALID_KEYWORD_RETURN(GetTypeString());
         }
 
-        if (minLength_ != 0 || maxLength_ != SizeType(~0)) {
-            SizeType count;
+        if (minLength_ != 0 || maxLength_ != RapidJson_SizeType(~0)) {
+            RapidJson_SizeType count;
             if (internal::CountStringCodePoint<EncodingType>(str, length, &count)) {
                 if (count < minLength_) {
                     context.error_handler.TooShort(str, length, minLength_);
@@ -879,7 +879,7 @@ public:
         }
 
         if (patternProperties_) { // pre-allocate schema array
-            SizeType count = patternPropertyCount_ + 1; // extra for valuePatternValidatorType
+            RapidJson_SizeType count = patternPropertyCount_ + 1; // extra for valuePatternValidatorType
             context.patternPropertiesSchemas = static_cast<const SchemaType**>(context.factory.MallocState(sizeof(const SchemaType*) * count));
             context.patternPropertiesSchemaCount = 0;
             std::memset(context.patternPropertiesSchemas, 0, sizeof(SchemaType*) * count);
@@ -888,17 +888,17 @@ public:
         return CreateParallelValidator(context);
     }
     
-    bool Key(Context& context, const Ch* str, SizeType len, bool) const {
+    bool Key(Context& context, const Ch* str, RapidJson_SizeType len, bool) const {
         if (patternProperties_) {
             context.patternPropertiesSchemaCount = 0;
-            for (SizeType i = 0; i < patternPropertyCount_; i++)
+            for (RapidJson_SizeType i = 0; i < patternPropertyCount_; i++)
                 if (patternProperties_[i].pattern && IsPatternMatch(patternProperties_[i].pattern, str, len)) {
                     context.patternPropertiesSchemas[context.patternPropertiesSchemaCount++] = patternProperties_[i].schema;
                     context.valueSchema = typeless_;
                 }
         }
 
-        SizeType index  = 0;
+        RapidJson_SizeType index  = 0;
         if (FindPropertyIndex(ValueType(str, len).Move(), &index)) {
             if (context.patternPropertiesSchemaCount > 0) {
                 context.patternPropertiesSchemas[context.patternPropertiesSchemaCount++] = properties_[index].schema;
@@ -937,10 +937,10 @@ public:
         return true;
     }
 
-    bool EndObject(Context& context, SizeType memberCount) const {
+    bool EndObject(Context& context, RapidJson_SizeType memberCount) const {
         if (hasRequired_) {
             context.error_handler.StartMissingProperties();
-            for (SizeType index = 0; index < propertyCount_; index++)
+            for (RapidJson_SizeType index = 0; index < propertyCount_; index++)
                 if (properties_[index].required && !context.propertyExist[index])
                     if (properties_[index].schema->defaultValueLength_ == 0 )
                         context.error_handler.AddMissingProperty(properties_[index].name);
@@ -960,12 +960,12 @@ public:
 
         if (hasDependencies_) {
             context.error_handler.StartDependencyErrors();
-            for (SizeType sourceIndex = 0; sourceIndex < propertyCount_; sourceIndex++) {
+            for (RapidJson_SizeType sourceIndex = 0; sourceIndex < propertyCount_; sourceIndex++) {
                 const Property& source = properties_[sourceIndex];
                 if (context.propertyExist[sourceIndex]) {
                     if (source.dependencies) {
                         context.error_handler.StartMissingDependentProperties();
-                        for (SizeType targetIndex = 0; targetIndex < propertyCount_; targetIndex++)
+                        for (RapidJson_SizeType targetIndex = 0; targetIndex < propertyCount_; targetIndex++)
                             if (source.dependencies[targetIndex] && !context.propertyExist[targetIndex])
                                 context.error_handler.AddMissingDependentProperty(properties_[targetIndex].name);
                         context.error_handler.EndMissingDependentProperties(source.name);
@@ -996,7 +996,7 @@ public:
         return CreateParallelValidator(context);
     }
 
-    bool EndArray(Context& context, SizeType elementCount) const {
+    bool EndArray(Context& context, RapidJson_SizeType elementCount) const {
         context.inArray = false;
         
         if (elementCount < minItems_) {
@@ -1016,7 +1016,7 @@ public:
 #define RAPIDJSON_STRING_(name, ...) \
     static const ValueType& Get##name##String() {\
         static const Ch s[] = { __VA_ARGS__, '\0' };\
-        static const ValueType v(s, static_cast<SizeType>(sizeof(s) / sizeof(Ch) - 1));\
+        static const ValueType v(s, static_cast<RapidJson_SizeType>(sizeof(s) / sizeof(Ch) - 1));\
         return v;\
     }
 
@@ -1081,8 +1081,8 @@ private:
         SchemaArray() : schemas(), count() {}
         ~SchemaArray() { AllocatorType::Free(schemas); }
         const SchemaType** schemas;
-        SizeType begin; // begin index of context.validators
-        SizeType count;
+        RapidJson_SizeType begin; // begin index of context.validators
+        RapidJson_SizeType count;
     };
 
     template <typename V1, typename V2>
@@ -1105,10 +1105,10 @@ private:
                 out = v->GetBool();
     }
 
-    static void AssignIfExist(SizeType& out, const ValueType& value, const ValueType& name) {
+    static void AssignIfExist(RapidJson_SizeType& out, const ValueType& value, const ValueType& name) {
         if (const ValueType* v = GetMember(value, name))
-            if (v->IsUint64() && v->GetUint64() <= SizeType(~0))
-                out = static_cast<SizeType>(v->GetUint64());
+            if (v->IsUint64() && v->GetUint64() <= RapidJson_SizeType(~0))
+                out = static_cast<RapidJson_SizeType>(v->GetUint64());
     }
 
     void AssignIfExist(SchemaArray& out, SchemaDocumentType& schemaDocument, const PointerType& p, const ValueType& value, const ValueType& name, const ValueType& document) {
@@ -1118,7 +1118,7 @@ private:
                 out.count = v->Size();
                 out.schemas = static_cast<const Schema**>(allocator_->Malloc(out.count * sizeof(const Schema*)));
                 memset(out.schemas, 0, sizeof(Schema*)* out.count);
-                for (SizeType i = 0; i < out.count; i++)
+                for (RapidJson_SizeType i = 0; i < out.count; i++)
                     schemaDocument.CreateSchema(&out.schemas[i], q.Append(i, allocator_), (*v)[i], document);
                 out.begin = validatorCount_;
                 validatorCount_ += out.count;
@@ -1141,7 +1141,7 @@ private:
         return 0;
     }
 
-    static bool IsPatternMatch(const RegexType* pattern, const Ch *str, SizeType) {
+    static bool IsPatternMatch(const RegexType* pattern, const Ch *str, RapidJson_SizeType) {
         GenericRegexSearch<RegexType> rs(*pattern);
         return rs.Search(str);
     }
@@ -1160,7 +1160,7 @@ private:
         return 0;
     }
 
-    static bool IsPatternMatch(const RegexType* pattern, const Ch *str, SizeType length) {
+    static bool IsPatternMatch(const RegexType* pattern, const Ch *str, RapidJson_SizeType length) {
         std::match_results<const Ch*> r;
         return std::regex_search(str, str + length, r, *pattern);
     }
@@ -1168,7 +1168,7 @@ private:
     template <typename ValueType>
     RegexType* CreatePattern(const ValueType&) { return 0; }
 
-    static bool IsPatternMatch(const RegexType*, const Ch *, SizeType) { return true; }
+    static bool IsPatternMatch(const RegexType*, const Ch *, RapidJson_SizeType) { return true; }
 #endif // RAPIDJSON_SCHEMA_USE_STDREGEX
 
     void AddType(const ValueType& type) {
@@ -1203,7 +1203,7 @@ private:
                 context.validators[notValidatorIndex_] = context.factory.CreateSchemaValidator(*not_);
             
             if (hasSchemaDependencies_) {
-                for (SizeType i = 0; i < propertyCount_; i++)
+                for (RapidJson_SizeType i = 0; i < propertyCount_; i++)
                     if (properties_[i].dependenciesSchema)
                         context.validators[properties_[i].dependenciesValidatorIndex] = context.factory.CreateSchemaValidator(*properties_[i].dependenciesSchema);
             }
@@ -1213,15 +1213,15 @@ private:
     }
 
     void CreateSchemaValidators(Context& context, const SchemaArray& schemas) const {
-        for (SizeType i = 0; i < schemas.count; i++)
+        for (RapidJson_SizeType i = 0; i < schemas.count; i++)
             context.validators[schemas.begin + i] = context.factory.CreateSchemaValidator(*schemas.schemas[i]);
     }
 
     // O(n)
-    bool FindPropertyIndex(const ValueType& name, SizeType* outIndex) const {
-        SizeType len = name.GetStringLength();
+    bool FindPropertyIndex(const ValueType& name, RapidJson_SizeType* outIndex) const {
+        RapidJson_SizeType len = name.GetStringLength();
         const Ch* str = name.GetString();
-        for (SizeType index = 0; index < propertyCount_; index++)
+        for (RapidJson_SizeType index = 0; index < propertyCount_; index++)
             if (properties_[index].name.GetStringLength() == len && 
                 (std::memcmp(properties_[index].name.GetString(), str, sizeof(Ch) * len) == 0))
             {
@@ -1376,7 +1376,7 @@ private:
         SValue name;
         const SchemaType* schema;
         const SchemaType* dependenciesSchema;
-        SizeType dependenciesValidatorIndex;
+        RapidJson_SizeType dependenciesValidatorIndex;
         bool* dependencies;
         bool required;
     };
@@ -1398,22 +1398,22 @@ private:
     PointerType pointer_;
     const SchemaType* typeless_;
     uint64_t* enum_;
-    SizeType enumCount_;
+    RapidJson_SizeType enumCount_;
     SchemaArray allOf_;
     SchemaArray anyOf_;
     SchemaArray oneOf_;
     const SchemaType* not_;
     unsigned type_; // bitmask of kSchemaType
-    SizeType validatorCount_;
-    SizeType notValidatorIndex_;
+    RapidJson_SizeType validatorCount_;
+    RapidJson_SizeType notValidatorIndex_;
 
     Property* properties_;
     const SchemaType* additionalPropertiesSchema_;
     PatternProperty* patternProperties_;
-    SizeType patternPropertyCount_;
-    SizeType propertyCount_;
-    SizeType minProperties_;
-    SizeType maxProperties_;
+    RapidJson_SizeType patternPropertyCount_;
+    RapidJson_SizeType propertyCount_;
+    RapidJson_SizeType minProperties_;
+    RapidJson_SizeType maxProperties_;
     bool additionalProperties_;
     bool hasDependencies_;
     bool hasRequired_;
@@ -1422,15 +1422,15 @@ private:
     const SchemaType* additionalItemsSchema_;
     const SchemaType* itemsList_;
     const SchemaType** itemsTuple_;
-    SizeType itemsTupleCount_;
-    SizeType minItems_;
-    SizeType maxItems_;
+    RapidJson_SizeType itemsTupleCount_;
+    RapidJson_SizeType minItems_;
+    RapidJson_SizeType maxItems_;
     bool additionalItems_;
     bool uniqueItems_;
 
     RegexType* pattern_;
-    SizeType minLength_;
-    SizeType maxLength_;
+    RapidJson_SizeType minLength_;
+    RapidJson_SizeType maxLength_;
 
     SValue minimum_;
     SValue maximum_;
@@ -1438,15 +1438,15 @@ private:
     bool exclusiveMinimum_;
     bool exclusiveMaximum_;
     
-    SizeType defaultValueLength_;
+    RapidJson_SizeType defaultValueLength_;
 };
 
 template<typename Stack, typename Ch>
 struct TokenHelper {
-    RAPIDJSON_FORCEINLINE static void AppendIndexToken(Stack& documentStack, SizeType index) {
+    RAPIDJSON_FORCEINLINE static void AppendIndexToken(Stack& documentStack, RapidJson_SizeType index) {
         *documentStack.template Push<Ch>() = '/';
         char buffer[21];
-        size_t length = static_cast<size_t>((sizeof(SizeType) == 4 ? u32toa(index, buffer) : u64toa(index, buffer)) - buffer);
+        size_t length = static_cast<size_t>((sizeof(RapidJson_SizeType) == 4 ? u32toa(index, buffer) : u64toa(index, buffer)) - buffer);
         for (size_t i = 0; i < length; i++)
             *documentStack.template Push<Ch>() = static_cast<Ch>(buffer[i]);
     }
@@ -1455,8 +1455,8 @@ struct TokenHelper {
 // Partial specialized version for char to prevent buffer copying.
 template <typename Stack>
 struct TokenHelper<Stack, char> {
-    RAPIDJSON_FORCEINLINE static void AppendIndexToken(Stack& documentStack, SizeType index) {
-        if (sizeof(SizeType) == 4) {
+    RAPIDJSON_FORCEINLINE static void AppendIndexToken(Stack& documentStack, RapidJson_SizeType index) {
+        if (sizeof(RapidJson_SizeType) == 4) {
             char *buffer = documentStack.template Push<char>(1 + 10); // '/' + uint
             *buffer++ = '/';
             const char* end = internal::u32toa(index, buffer);
@@ -1482,7 +1482,7 @@ public:
     typedef typename SchemaDocumentType::Ch Ch;
 
     virtual ~IGenericRemoteSchemaDocumentProvider() {}
-    virtual const SchemaDocumentType* GetRemoteDocument(const Ch* uri, SizeType length) = 0;
+    virtual const SchemaDocumentType* GetRemoteDocument(const Ch* uri, RapidJson_SizeType length) = 0;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1522,7 +1522,7 @@ public:
         \param remoteProvider An optional remote schema document provider for resolving remote reference. Can be null.
         \param allocator An optional allocator instance for allocating memory. Can be null.
     */
-    explicit GenericSchemaDocument(const ValueType& document, const Ch* uri = 0, SizeType uriLength = 0,
+    explicit GenericSchemaDocument(const ValueType& document, const Ch* uri = 0, RapidJson_SizeType uriLength = 0,
         IRemoteSchemaDocumentProviderType* remoteProvider = 0, Allocator* allocator = 0) :
         remoteProvider_(remoteProvider),
         allocator_(allocator),
@@ -1644,7 +1644,7 @@ private:
                 CreateSchemaRecursive(0, pointer.Append(itr->name, allocator_), itr->value, document);
         }
         else if (v.GetType() == kArrayType)
-            for (SizeType i = 0; i < v.Size(); i++)
+            for (RapidJson_SizeType i = 0; i < v.Size(); i++)
                 CreateSchemaRecursive(0, pointer.Append(i, allocator_), v[i], document);
     }
 
@@ -1669,10 +1669,10 @@ private:
             return false;
 
         if (itr->value.IsString()) {
-            SizeType len = itr->value.GetStringLength();
+            RapidJson_SizeType len = itr->value.GetStringLength();
             if (len > 0) {
                 const Ch* s = itr->value.GetString();
-                SizeType i = 0;
+                RapidJson_SizeType i = 0;
                 while (i < len && s[i] != '#') // Find the first #
                     i++;
 
@@ -1914,34 +1914,34 @@ public:
             exclusive ? &SchemaType::GetExclusiveMinimumString : 0);
     }
 
-    void TooLong(const Ch* str, SizeType length, SizeType expected) {
+    void TooLong(const Ch* str, RapidJson_SizeType length, RapidJson_SizeType expected) {
         AddNumberError(SchemaType::GetMaxLengthString(),
             ValueType(str, length, GetStateAllocator()).Move(), SValue(expected).Move());
     }
-    void TooShort(const Ch* str, SizeType length, SizeType expected) {
+    void TooShort(const Ch* str, RapidJson_SizeType length, RapidJson_SizeType expected) {
         AddNumberError(SchemaType::GetMinLengthString(),
             ValueType(str, length, GetStateAllocator()).Move(), SValue(expected).Move());
     }
-    void DoesNotMatch(const Ch* str, SizeType length) {
+    void DoesNotMatch(const Ch* str, RapidJson_SizeType length) {
         currentError_.SetObject();
         currentError_.AddMember(GetActualString(), ValueType(str, length, GetStateAllocator()).Move(), GetStateAllocator());
         AddCurrentError(SchemaType::GetPatternString());
     }
 
-    void DisallowedItem(SizeType index) {
+    void DisallowedItem(RapidJson_SizeType index) {
         currentError_.SetObject();
         currentError_.AddMember(GetDisallowedString(), ValueType(index).Move(), GetStateAllocator());
         AddCurrentError(SchemaType::GetAdditionalItemsString(), true);
     }
-    void TooFewItems(SizeType actualCount, SizeType expectedCount) {
+    void TooFewItems(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) {
         AddNumberError(SchemaType::GetMinItemsString(),
             ValueType(actualCount).Move(), SValue(expectedCount).Move());
     }
-    void TooManyItems(SizeType actualCount, SizeType expectedCount) {
+    void TooManyItems(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) {
         AddNumberError(SchemaType::GetMaxItemsString(),
             ValueType(actualCount).Move(), SValue(expectedCount).Move());
     }
-    void DuplicateItems(SizeType index1, SizeType index2) {
+    void DuplicateItems(RapidJson_SizeType index1, RapidJson_SizeType index2) {
         ValueType duplicates(kArrayType);
         duplicates.PushBack(index1, GetStateAllocator());
         duplicates.PushBack(index2, GetStateAllocator());
@@ -1950,11 +1950,11 @@ public:
         AddCurrentError(SchemaType::GetUniqueItemsString(), true);
     }
 
-    void TooManyProperties(SizeType actualCount, SizeType expectedCount) {
+    void TooManyProperties(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) {
         AddNumberError(SchemaType::GetMaxPropertiesString(),
             ValueType(actualCount).Move(), SValue(expectedCount).Move());
     }
-    void TooFewProperties(SizeType actualCount, SizeType expectedCount) {
+    void TooFewProperties(RapidJson_SizeType actualCount, RapidJson_SizeType expectedCount) {
         AddNumberError(SchemaType::GetMinPropertiesString(),
             ValueType(actualCount).Move(), SValue(expectedCount).Move());
     }
@@ -1973,11 +1973,11 @@ public:
         AddCurrentError(SchemaType::GetRequiredString());
         return true;
     }
-    void PropertyViolations(ISchemaValidator** subvalidators, SizeType count) {
-        for (SizeType i = 0; i < count; ++i)
+    void PropertyViolations(ISchemaValidator** subvalidators, RapidJson_SizeType count) {
+        for (RapidJson_SizeType i = 0; i < count; ++i)
             MergeError(static_cast<GenericSchemaValidator*>(subvalidators[i])->GetError());
     }
-    void DisallowedProperty(const Ch* name, SizeType length) {
+    void DisallowedProperty(const Ch* name, RapidJson_SizeType length) {
         currentError_.SetObject();
         currentError_.AddMember(GetDisallowedString(), ValueType(name, length, GetStateAllocator()).Move(), GetStateAllocator());
         AddCurrentError(SchemaType::GetAdditionalPropertiesString(), true);
@@ -2028,15 +2028,15 @@ public:
         currentError_ = error;
         AddCurrentError(SchemaType::GetTypeString());
     }
-    void NotAllOf(ISchemaValidator** subvalidators, SizeType count) {
-        for (SizeType i = 0; i < count; ++i) {
+    void NotAllOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) {
+        for (RapidJson_SizeType i = 0; i < count; ++i) {
             MergeError(static_cast<GenericSchemaValidator*>(subvalidators[i])->GetError());
         }
     }
-    void NoneOf(ISchemaValidator** subvalidators, SizeType count) {
+    void NoneOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) {
         AddErrorArray(SchemaType::GetAnyOfString(), subvalidators, count);
     }
-    void NotOneOf(ISchemaValidator** subvalidators, SizeType count) {
+    void NotOneOf(ISchemaValidator** subvalidators, RapidJson_SizeType count) {
         AddErrorArray(SchemaType::GetOneOfString(), subvalidators, count);
     }
     void Disallowed() {
@@ -2047,7 +2047,7 @@ public:
 #define RAPIDJSON_STRING_(name, ...) \
     static const StringRefType& Get##name##String() {\
         static const Ch s[] = { __VA_ARGS__, '\0' };\
-        static const StringRefType v(s, static_cast<SizeType>(sizeof(s) / sizeof(Ch) - 1)); \
+        static const StringRefType v(s, static_cast<RapidJson_SizeType>(sizeof(s) / sizeof(Ch) - 1)); \
         return v;\
     }
 
@@ -2085,10 +2085,10 @@ RAPIDJSON_MULTILINEMACRO_END
         if (context->hasher)\
             static_cast<HasherType*>(context->hasher)->method arg2;\
         if (context->validators)\
-            for (SizeType i_ = 0; i_ < context->validatorCount; i_++)\
+            for (RapidJson_SizeType i_ = 0; i_ < context->validatorCount; i_++)\
                 static_cast<GenericSchemaValidator*>(context->validators[i_])->method arg2;\
         if (context->patternPropertiesValidators)\
-            for (SizeType i_ = 0; i_ < context->patternPropertiesValidatorCount; i_++)\
+            for (RapidJson_SizeType i_ = 0; i_ < context->patternPropertiesValidatorCount; i_++)\
                 static_cast<GenericSchemaValidator*>(context->patternPropertiesValidators[i_])->method arg2;\
     }
 
@@ -2107,9 +2107,9 @@ RAPIDJSON_MULTILINEMACRO_END
     bool Int64(int64_t i)   { RAPIDJSON_SCHEMA_HANDLE_VALUE_(Int64,  (CurrentContext(), i), (i)); }
     bool Uint64(uint64_t u) { RAPIDJSON_SCHEMA_HANDLE_VALUE_(Uint64, (CurrentContext(), u), (u)); }
     bool Double(double d)   { RAPIDJSON_SCHEMA_HANDLE_VALUE_(Double, (CurrentContext(), d), (d)); }
-    bool RawNumber(const Ch* str, SizeType length, bool copy)
+    bool RawNumber(const Ch* str, RapidJson_SizeType length, bool copy)
                                     { RAPIDJSON_SCHEMA_HANDLE_VALUE_(String, (CurrentContext(), str, length, copy), (str, length, copy)); }
-    bool String(const Ch* str, SizeType length, bool copy)
+    bool String(const Ch* str, RapidJson_SizeType length, bool copy)
                                     { RAPIDJSON_SCHEMA_HANDLE_VALUE_(String, (CurrentContext(), str, length, copy), (str, length, copy)); }
 
     bool StartObject() {
@@ -2118,7 +2118,7 @@ RAPIDJSON_MULTILINEMACRO_END
         return valid_ = !outputHandler_ || outputHandler_->StartObject();
     }
     
-    bool Key(const Ch* str, SizeType len, bool copy) {
+    bool Key(const Ch* str, RapidJson_SizeType len, bool copy) {
         if (!valid_) return false;
         AppendToken(str, len);
         if (!CurrentSchema().Key(CurrentContext(), str, len, copy)) return valid_ = false;
@@ -2126,7 +2126,7 @@ RAPIDJSON_MULTILINEMACRO_END
         return valid_ = !outputHandler_ || outputHandler_->Key(str, len, copy);
     }
     
-    bool EndObject(SizeType memberCount) { 
+    bool EndObject(RapidJson_SizeType memberCount) { 
         if (!valid_) return false;
         RAPIDJSON_SCHEMA_HANDLE_PARALLEL_(EndObject, (memberCount));
         if (!CurrentSchema().EndObject(CurrentContext(), memberCount)) return valid_ = false;
@@ -2139,7 +2139,7 @@ RAPIDJSON_MULTILINEMACRO_END
         return valid_ = !outputHandler_ || outputHandler_->StartArray();
     }
     
-    bool EndArray(SizeType elementCount) {
+    bool EndArray(RapidJson_SizeType elementCount) {
         if (!valid_) return false;
         RAPIDJSON_SCHEMA_HANDLE_PARALLEL_(EndArray, (elementCount));
         if (!CurrentSchema().EndArray(CurrentContext(), elementCount)) return valid_ = false;
@@ -2239,7 +2239,7 @@ private:
             if (!CurrentSchema().BeginValue(CurrentContext()))
                 return false;
 
-            SizeType count = CurrentContext().patternPropertiesSchemaCount;
+            RapidJson_SizeType count = CurrentContext().patternPropertiesSchemaCount;
             const SchemaType** sa = CurrentContext().patternPropertiesSchemas;
             typename Context::PatternValidatorType patternValidatorType = CurrentContext().valuePatternValidatorType;
             bool valueUniqueness = CurrentContext().valueUniqueness;
@@ -2249,9 +2249,9 @@ private:
             if (count > 0) {
                 CurrentContext().objectPatternValidatorType = patternValidatorType;
                 ISchemaValidator**& va = CurrentContext().patternPropertiesValidators;
-                SizeType& validatorCount = CurrentContext().patternPropertiesValidatorCount;
+                RapidJson_SizeType& validatorCount = CurrentContext().patternPropertiesValidatorCount;
                 va = static_cast<ISchemaValidator**>(MallocState(sizeof(ISchemaValidator*) * count));
-                for (SizeType i = 0; i < count; i++)
+                for (RapidJson_SizeType i = 0; i < count; i++)
                     va[validatorCount++] = CreateSchemaValidator(*sa[i]);
             }
 
@@ -2285,7 +2285,7 @@ private:
                     CurrentContext().arrayElementHashCodes = a = new (GetStateAllocator().Malloc(sizeof(HashCodeArray))) HashCodeArray(kArrayType);
                 for (typename HashCodeArray::ConstValueIterator itr = a->Begin(); itr != a->End(); ++itr)
                     if (itr->GetUint64() == h) {
-                        DuplicateItems(static_cast<SizeType>(itr - a->Begin()), a->Size());
+                        DuplicateItems(static_cast<RapidJson_SizeType>(itr - a->Begin()), a->Size());
                         RAPIDJSON_INVALID_KEYWORD_RETURN(SchemaType::GetUniqueItemsString());
                     }
                 a->PushBack(h, GetStateAllocator());
@@ -2299,10 +2299,10 @@ private:
         return true;
     }
 
-    void AppendToken(const Ch* str, SizeType len) {
+    void AppendToken(const Ch* str, RapidJson_SizeType len) {
         documentStack_.template Reserve<Ch>(1 + len * 2); // worst case all characters are escaped as two characters
         *documentStack_.template PushUnsafe<Ch>() = '/';
-        for (SizeType i = 0; i < len; i++) {
+        for (RapidJson_SizeType i = 0; i < len; i++) {
             if (str[i] == '~') {
                 *documentStack_.template PushUnsafe<Ch>() = '~';
                 *documentStack_.template PushUnsafe<Ch>() = '0';
@@ -2333,7 +2333,7 @@ private:
         ((parent && instancePointer.GetTokenCount() > 0)
             ? PointerType(instancePointer.GetTokens(), instancePointer.GetTokenCount() - 1)
             : instancePointer).StringifyUriFragment(sb);
-        ValueType instanceRef(sb.GetString(), static_cast<SizeType>(sb.GetSize() / sizeof(Ch)),
+        ValueType instanceRef(sb.GetString(), static_cast<RapidJson_SizeType>(sb.GetSize() / sizeof(Ch)),
             GetStateAllocator());
         result.AddMember(GetInstanceRefString(), instanceRef, GetStateAllocator());
         sb.Clear();
@@ -2341,7 +2341,7 @@ private:
             CurrentSchema().GetURI().GetString(),
             CurrentSchema().GetURI().GetStringLength() * sizeof(Ch));
         GetInvalidSchemaPointer().StringifyUriFragment(sb);
-        ValueType schemaRef(sb.GetString(), static_cast<SizeType>(sb.GetSize() / sizeof(Ch)),
+        ValueType schemaRef(sb.GetString(), static_cast<RapidJson_SizeType>(sb.GetSize() / sizeof(Ch)),
             GetStateAllocator());
         result.AddMember(GetSchemaRefString(), schemaRef, GetStateAllocator());
     }
@@ -2382,9 +2382,9 @@ private:
     }
 
     void AddErrorArray(const typename SchemaType::ValueType& keyword,
-        ISchemaValidator** subvalidators, SizeType count) {
+        ISchemaValidator** subvalidators, RapidJson_SizeType count) {
         ValueType errors(kArrayType);
-        for (SizeType i = 0; i < count; ++i)
+        for (RapidJson_SizeType i = 0; i < count; ++i)
             errors.PushBack(static_cast<GenericSchemaValidator*>(subvalidators[i])->GetError(), GetStateAllocator());
         currentError_.SetObject();
         currentError_.AddMember(GetErrorsString(), errors, GetStateAllocator());

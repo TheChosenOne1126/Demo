@@ -308,9 +308,23 @@ static int32 FSoftObjectPtr_ToString(lua_State* L)
     return 1;
 }
 
+static int32 FSoftObjectPtr_LoadSynchronous(lua_State* L)
+{
+    if (lua_gettop(L) < 1)
+        return luaL_error(L, "invalid parameters for LoadSynchronous");
+
+    const FSoftObjectPtr* Object = static_cast<FSoftObjectPtr*>(GetCppInstanceFast(L, 1));
+    if (!Object)
+        return luaL_error(L, "invalid object for LoadSynchronous");
+
+    UnLua::PushUObject(L, Object->LoadSynchronous());
+    return 1;
+}
+
 static const luaL_Reg FSoftObjectPtrLib[] =
 {
     {"__tostring", FSoftObjectPtr_ToString},
+    {"LoadSynchronous", FSoftObjectPtr_LoadSynchronous},
     {nullptr, nullptr}
 };
 
@@ -323,7 +337,6 @@ BEGIN_EXPORT_CLASS(FSoftObjectPtr, const UObject*)
     ADD_FUNCTION_EX("GetAssetName", FString, GetAssetName)
     ADD_FUNCTION_EX("GetLongPackageName", FString, GetLongPackageName)
     ADD_CONST_FUNCTION_EX("Get", UObject*, Get)
-    ADD_CONST_FUNCTION_EX("LoadSynchronous", UObject*, LoadSynchronous)
     ADD_LIB(FSoftObjectPtrLib)
 END_EXPORT_CLASS()
 

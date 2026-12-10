@@ -28,7 +28,7 @@ RAPIDJSON_DIAG_OFF(4512) // assignment operator could not be generated
 
 RAPIDJSON_NAMESPACE_BEGIN
 
-static const SizeType kPointerInvalidIndex = ~SizeType(0);  //!< Represents an invalid index in GenericPointer::Token
+static const RapidJson_SizeType kPointerInvalidIndex = ~RapidJson_SizeType(0);  //!< Represents an invalid index in GenericPointer::Token
 
 //! Error code of parsing.
 /*! \ingroup RAPIDJSON_ERRORS
@@ -88,7 +88,7 @@ public:
         They are resolved according to the actual value type (object or array).
 
         For token that are not numbers, or the numeric value is out of bound
-        (greater than limits of SizeType), they are only treated as string form
+        (greater than limits of RapidJson_SizeType), they are only treated as string form
         (i.e. the token's index will be equal to kPointerInvalidIndex).
 
         This struct is public so that user can create a Pointer without parsing and 
@@ -96,8 +96,8 @@ public:
     */
     struct Token {
         const Ch* name;             //!< Name of the token. It has null character at the end but it can contain null character.
-        SizeType length;            //!< Length of the name.
-        SizeType index;             //!< A valid array index, if it is not equal to kPointerInvalidIndex.
+        RapidJson_SizeType length;            //!< Length of the name.
+        RapidJson_SizeType index;             //!< A valid array index, if it is not equal to kPointerInvalidIndex.
     };
 
     //!@name Constructors and destructor.
@@ -259,7 +259,7 @@ public:
         \param allocator Allocator for the newly return Pointer.
         \return A new Pointer with appended token.
     */
-    GenericPointer Append(const Ch* name, SizeType length, Allocator* allocator = 0) const {
+    GenericPointer Append(const Ch* name, RapidJson_SizeType length, Allocator* allocator = 0) const {
         Token token = { name, length, kPointerInvalidIndex };
         return Append(token, allocator);
     }
@@ -284,7 +284,7 @@ public:
         \return A new Pointer with appended token.
     */
     GenericPointer Append(const std::basic_string<Ch>& name, Allocator* allocator = 0) const {
-        return Append(name.c_str(), static_cast<SizeType>(name.size()), allocator);
+        return Append(name.c_str(), static_cast<RapidJson_SizeType>(name.size()), allocator);
     }
 #endif
 
@@ -294,10 +294,10 @@ public:
         \param allocator Allocator for the newly return Pointer.
         \return A new Pointer with appended token.
     */
-    GenericPointer Append(SizeType index, Allocator* allocator = 0) const {
+    GenericPointer Append(RapidJson_SizeType index, Allocator* allocator = 0) const {
         char buffer[21];
-        char* end = sizeof(SizeType) == 4 ? internal::u32toa(index, buffer) : internal::u64toa(index, buffer);
-        SizeType length = static_cast<SizeType>(end - buffer);
+        char* end = sizeof(RapidJson_SizeType) == 4 ? internal::u32toa(index, buffer) : internal::u64toa(index, buffer);
+        RapidJson_SizeType length = static_cast<RapidJson_SizeType>(end - buffer);
         buffer[length] = '\0';
 
         if (sizeof(Ch) == 1) {
@@ -324,8 +324,8 @@ public:
             return Append(token.GetString(), token.GetStringLength(), allocator);
         else {
             RAPIDJSON_ASSERT(token.IsUint64());
-            RAPIDJSON_ASSERT(token.GetUint64() <= SizeType(~0));
-            return Append(static_cast<SizeType>(token.GetUint64()), allocator);
+            RAPIDJSON_ASSERT(token.GetUint64() <= RapidJson_SizeType(~0));
+            return Append(static_cast<RapidJson_SizeType>(token.GetUint64()), allocator);
         }
     }
 
@@ -953,7 +953,7 @@ private:
 
                 *name++ = c;
             }
-            token->length = static_cast<SizeType>(name - token->name);
+            token->length = static_cast<RapidJson_SizeType>(name - token->name);
             if (token->length == 0)
                 isNumber = false;
             *name++ = '\0'; // Null terminator
@@ -962,11 +962,11 @@ private:
             if (isNumber && token->length > 1 && token->name[0] == '0')
                 isNumber = false;
 
-            // String to SizeType conversion
-            SizeType n = 0;
+            // String to RapidJson_SizeType conversion
+            RapidJson_SizeType n = 0;
             if (isNumber) {
                 for (size_t j = 0; j < token->length; j++) {
-                    SizeType m = n * 10 + static_cast<SizeType>(token->name[j] - '0');
+                    RapidJson_SizeType m = n * 10 + static_cast<RapidJson_SizeType>(token->name[j] - '0');
                     if (m < n) {   // overflow detection
                         isNumber = false;
                         break;

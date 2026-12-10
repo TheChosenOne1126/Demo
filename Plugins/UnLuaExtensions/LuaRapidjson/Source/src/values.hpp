@@ -114,14 +114,14 @@ namespace values {
 			context_.submit(L);
 			return true;
 		}
-		bool RawNumber(const char* str, rapidjson::SizeType length, bool copy) {
+		bool RawNumber(const char* str, rapidjson::RapidJson_SizeType length, bool copy) {
 			lua_getglobal(L, "tonumber");
 			lua_pushlstring(L, str, length);
 			lua_call(L, 1, 1);
 			context_.submit(L);
 			return true;
 		}
-		bool String(const char* str, rapidjson::SizeType length, bool copy) {
+		bool String(const char* str, rapidjson::RapidJson_SizeType length, bool copy) {
 			lua_pushlstring(L, str, length);
 			context_.submit(L);
 			return true;
@@ -140,11 +140,11 @@ namespace values {
 			context_ = Ctx::Object();
 			return true;
 		}
-		bool Key(const char* str, rapidjson::SizeType length, bool copy) const {
+		bool Key(const char* str, rapidjson::RapidJson_SizeType length, bool copy) const {
 			lua_pushlstring(L, str, length);
 			return true;
 		}
-		bool EndObject(rapidjson::SizeType memberCount) {
+		bool EndObject(rapidjson::RapidJson_SizeType memberCount) {
 			context_ = stack_.back();
 			stack_.pop_back();
 			context_.submit(L);
@@ -164,7 +164,7 @@ namespace values {
 			context_ = Ctx::Array();
 			return true;
 		}
-		bool EndArray(rapidjson::SizeType elementCount) {
+		bool EndArray(rapidjson::RapidJson_SizeType elementCount) {
 			assert(elementCount == context_.index_);
 			context_ = stack_.back();
 			stack_.pop_back();

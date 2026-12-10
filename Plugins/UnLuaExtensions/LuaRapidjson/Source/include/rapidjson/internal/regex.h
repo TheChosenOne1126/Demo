@@ -68,8 +68,8 @@ private:
 ///////////////////////////////////////////////////////////////////////////////
 // GenericRegex
 
-static const SizeType kRegexInvalidState = ~SizeType(0);  //!< Represents an invalid index in GenericRegex::State::out, out1
-static const SizeType kRegexInvalidRange = ~SizeType(0);
+static const RapidJson_SizeType kRegexInvalidState = ~RapidJson_SizeType(0);  //!< Represents an invalid index in GenericRegex::State::out, out1
+static const RapidJson_SizeType kRegexInvalidRange = ~RapidJson_SizeType(0);
 
 template <typename Encoding, typename Allocator>
 class GenericRegexSearch;
@@ -149,39 +149,39 @@ private:
     struct Range {
         unsigned start; // 
         unsigned end;
-        SizeType next;
+        RapidJson_SizeType next;
     };
 
     struct State {
-        SizeType out;     //!< Equals to kInvalid for matching state
-        SizeType out1;    //!< Equals to non-kInvalid for split
-        SizeType rangeStart;
+        RapidJson_SizeType out;     //!< Equals to kInvalid for matching state
+        RapidJson_SizeType out1;    //!< Equals to non-kInvalid for split
+        RapidJson_SizeType rangeStart;
         unsigned codepoint;
     };
 
     struct Frag {
-        Frag(SizeType s, SizeType o, SizeType m) : start(s), out(o), minIndex(m) {}
-        SizeType start;
-        SizeType out; //!< link-list of all output states
-        SizeType minIndex;
+        Frag(RapidJson_SizeType s, RapidJson_SizeType o, RapidJson_SizeType m) : start(s), out(o), minIndex(m) {}
+        RapidJson_SizeType start;
+        RapidJson_SizeType out; //!< link-list of all output states
+        RapidJson_SizeType minIndex;
     };
 
-    State& GetState(SizeType index) {
+    State& GetState(RapidJson_SizeType index) {
         RAPIDJSON_ASSERT(index < stateCount_);
         return states_.template Bottom<State>()[index];
     }
 
-    const State& GetState(SizeType index) const {
+    const State& GetState(RapidJson_SizeType index) const {
         RAPIDJSON_ASSERT(index < stateCount_);
         return states_.template Bottom<State>()[index];
     }
 
-    Range& GetRange(SizeType index) {
+    Range& GetRange(RapidJson_SizeType index) {
         RAPIDJSON_ASSERT(index < rangeCount_);
         return ranges_.template Bottom<Range>()[index];
     }
 
-    const Range& GetRange(SizeType index) const {
+    const Range& GetRange(RapidJson_SizeType index) const {
         RAPIDJSON_ASSERT(index < rangeCount_);
         return ranges_.template Bottom<Range>()[index];
     }
@@ -273,10 +273,10 @@ private:
 
                 case '[':
                     {
-                        SizeType range;
+                        RapidJson_SizeType range;
                         if (!ParseRange(ds, &range))
                             return;
-                        SizeType s = NewState(kRegexInvalidState, kRegexInvalidState, kRangeCharacterClass);
+                        RapidJson_SizeType s = NewState(kRegexInvalidState, kRegexInvalidState, kRangeCharacterClass);
                         GetState(s).rangeStart = range;
                         *operandStack.template Push<Frag>() = Frag(s, s, s);
                     }
@@ -307,7 +307,7 @@ private:
 
 #if RAPIDJSON_REGEX_VERBOSE
             printf("root: %d\n", root_);
-            for (SizeType i = 0; i < stateCount_ ; i++) {
+            for (RapidJson_SizeType i = 0; i < stateCount_ ; i++) {
                 State& s = GetState(i);
                 printf("[%2d] out: %2d out1: %2d c: '%c'\n", i, s.out, s.out1, (char)s.codepoint);
             }
@@ -316,7 +316,7 @@ private:
         }
     }
 
-    SizeType NewState(SizeType out, SizeType out1, unsigned codepoint) {
+    RapidJson_SizeType NewState(RapidJson_SizeType out, RapidJson_SizeType out1, unsigned codepoint) {
         State* s = states_.template Push<State>();
         s->out = out;
         s->out1 = out1;
@@ -326,7 +326,7 @@ private:
     }
 
     void PushOperand(Stack<Allocator>& operandStack, unsigned codepoint) {
-        SizeType s = NewState(kRegexInvalidState, kRegexInvalidState, codepoint);
+        RapidJson_SizeType s = NewState(kRegexInvalidState, kRegexInvalidState, codepoint);
         *operandStack.template Push<Frag>() = Frag(s, s, s);
     }
 
@@ -336,16 +336,16 @@ private:
         (*atomCountStack.template Top<unsigned>())++;
     }
 
-    SizeType Append(SizeType l1, SizeType l2) {
-        SizeType old = l1;
+    RapidJson_SizeType Append(RapidJson_SizeType l1, RapidJson_SizeType l2) {
+        RapidJson_SizeType old = l1;
         while (GetState(l1).out != kRegexInvalidState)
             l1 = GetState(l1).out;
         GetState(l1).out = l2;
         return old;
     }
 
-    void Patch(SizeType l, SizeType s) {
-        for (SizeType next; l != kRegexInvalidState; l = next) {
+    void Patch(RapidJson_SizeType l, RapidJson_SizeType s) {
+        for (RapidJson_SizeType next; l != kRegexInvalidState; l = next) {
             next = GetState(l).out;
             GetState(l).out = s;
         }
@@ -367,7 +367,7 @@ private:
                 if (operandStack.GetSize() >= sizeof(Frag) * 2) {
                     Frag e2 = *operandStack.template Pop<Frag>(1);
                     Frag e1 = *operandStack.template Pop<Frag>(1);
-                    SizeType s = NewState(e1.start, e2.start, 0);
+                    RapidJson_SizeType s = NewState(e1.start, e2.start, 0);
                     *operandStack.template Push<Frag>() = Frag(s, Append(e1.out, e2.out), Min(e1.minIndex, e2.minIndex));
                     return true;
                 }
@@ -376,7 +376,7 @@ private:
             case kZeroOrOne:
                 if (operandStack.GetSize() >= sizeof(Frag)) {
                     Frag e = *operandStack.template Pop<Frag>(1);
-                    SizeType s = NewState(kRegexInvalidState, e.start, 0);
+                    RapidJson_SizeType s = NewState(kRegexInvalidState, e.start, 0);
                     *operandStack.template Push<Frag>() = Frag(s, Append(e.out, s), e.minIndex);
                     return true;
                 }
@@ -385,7 +385,7 @@ private:
             case kZeroOrMore:
                 if (operandStack.GetSize() >= sizeof(Frag)) {
                     Frag e = *operandStack.template Pop<Frag>(1);
-                    SizeType s = NewState(kRegexInvalidState, e.start, 0);
+                    RapidJson_SizeType s = NewState(kRegexInvalidState, e.start, 0);
                     Patch(e.out, s);
                     *operandStack.template Push<Frag>() = Frag(s, s, e.minIndex);
                     return true;
@@ -395,7 +395,7 @@ private:
             case kOneOrMore:
                 if (operandStack.GetSize() >= sizeof(Frag)) {
                     Frag e = *operandStack.template Pop<Frag>(1);
-                    SizeType s = NewState(kRegexInvalidState, e.start, 0);
+                    RapidJson_SizeType s = NewState(kRegexInvalidState, e.start, 0);
                     Patch(e.out, s);
                     *operandStack.template Push<Frag>() = Frag(e.start, s, e.minIndex);
                     return true;
@@ -447,14 +447,14 @@ private:
         return true;
     }
 
-    static SizeType Min(SizeType a, SizeType b) { return a < b ? a : b; }
+    static RapidJson_SizeType Min(RapidJson_SizeType a, RapidJson_SizeType b) { return a < b ? a : b; }
 
     void CloneTopOperand(Stack<Allocator>& operandStack) {
         const Frag src = *operandStack.template Top<Frag>(); // Copy constructor to prevent invalidation
-        SizeType count = stateCount_ - src.minIndex; // Assumes top operand contains states in [src->minIndex, stateCount_)
+        RapidJson_SizeType count = stateCount_ - src.minIndex; // Assumes top operand contains states in [src->minIndex, stateCount_)
         State* s = states_.template Push<State>(count);
         memcpy(s, &GetState(src.minIndex), count * sizeof(State));
-        for (SizeType j = 0; j < count; j++) {
+        for (RapidJson_SizeType j = 0; j < count; j++) {
             if (s[j].out != kRegexInvalidState)
                 s[j].out += count;
             if (s[j].out1 != kRegexInvalidState)
@@ -479,12 +479,12 @@ private:
     }
 
     template <typename InputStream>
-    bool ParseRange(DecodedStream<InputStream, Encoding>& ds, SizeType* range) {
+    bool ParseRange(DecodedStream<InputStream, Encoding>& ds, RapidJson_SizeType* range) {
         bool isBegin = true;
         bool negate = false;
         int step = 0;
-        SizeType start = kRegexInvalidRange;
-        SizeType current = kRegexInvalidRange;
+        RapidJson_SizeType start = kRegexInvalidRange;
+        RapidJson_SizeType current = kRegexInvalidRange;
         unsigned codepoint;
         while ((codepoint = ds.Take()) != 0) {
             if (isBegin) {
@@ -500,7 +500,7 @@ private:
                 if (start == kRegexInvalidRange)
                     return false;   // Error: nothing inside []
                 if (step == 2) { // Add trailing '-'
-                    SizeType r = NewRange('-');
+                    RapidJson_SizeType r = NewRange('-');
                     RAPIDJSON_ASSERT(current != kRegexInvalidRange);
                     GetRange(current).next = r;
                 }
@@ -531,7 +531,7 @@ private:
 
                 case 0:
                     {
-                        SizeType r = NewRange(codepoint);
+                        RapidJson_SizeType r = NewRange(codepoint);
                         if (current != kRegexInvalidRange)
                             GetRange(current).next = r;
                         if (start == kRegexInvalidRange)
@@ -551,7 +551,7 @@ private:
         return false;
     }
     
-    SizeType NewRange(unsigned codepoint) {
+    RapidJson_SizeType NewRange(unsigned codepoint) {
         Range* r = ranges_.template Push<Range>();
         r->start = r->end = codepoint;
         r->next = kRegexInvalidRange;
@@ -591,9 +591,9 @@ private:
     Allocator* allocator_;
     Stack<Allocator> states_;
     Stack<Allocator> ranges_;
-    SizeType root_;
-    SizeType stateCount_;
-    SizeType rangeCount_;
+    RapidJson_SizeType root_;
+    RapidJson_SizeType stateCount_;
+    RapidJson_SizeType rangeCount_;
 
     static const unsigned kInfinityQuantifier = ~0u;
 
@@ -616,8 +616,8 @@ public:
         if (!allocator_)
             ownAllocator_ = allocator_ = RAPIDJSON_NEW(Allocator)();
         stateSet_ = static_cast<unsigned*>(allocator_->Malloc(GetStateSetSize()));
-        state0_.template Reserve<SizeType>(regex_.stateCount_);
-        state1_.template Reserve<SizeType>(regex_.stateCount_);
+        state0_.template Reserve<RapidJson_SizeType>(regex_.stateCount_);
+        state1_.template Reserve<RapidJson_SizeType>(regex_.stateCount_);
     }
 
     ~GenericRegexSearch() {
@@ -664,7 +664,7 @@ private:
             std::memset(stateSet_, 0, stateSetSize);
             next->Clear();
             matched = false;
-            for (const SizeType* s = current->template Bottom<SizeType>(); s != current->template End<SizeType>(); ++s) {
+            for (const RapidJson_SizeType* s = current->template Bottom<RapidJson_SizeType>(); s != current->template End<RapidJson_SizeType>(); ++s) {
                 const State& sr = regex_.GetState(*s);
                 if (sr.codepoint == codepoint ||
                     sr.codepoint == RegexType::kAnyCharacterClass || 
@@ -688,7 +688,7 @@ private:
     }
 
     // Return whether the added states is a match state
-    bool AddState(Stack<Allocator>& l, SizeType index) {
+    bool AddState(Stack<Allocator>& l, RapidJson_SizeType index) {
         RAPIDJSON_ASSERT(index != kRegexInvalidState);
 
         const State& s = regex_.GetState(index);
@@ -698,12 +698,12 @@ private:
         }
         else if (!(stateSet_[index >> 5] & (1u << (index & 31)))) {
             stateSet_[index >> 5] |= (1u << (index & 31));
-            *l.template PushUnsafe<SizeType>() = index;
+            *l.template PushUnsafe<RapidJson_SizeType>() = index;
         }
         return s.out == kRegexInvalidState; // by using PushUnsafe() above, we can ensure s is not validated due to reallocation.
     }
 
-    bool MatchRange(SizeType rangeIndex, unsigned codepoint) const {
+    bool MatchRange(RapidJson_SizeType rangeIndex, unsigned codepoint) const {
         bool yes = (regex_.GetRange(rangeIndex).start & RegexType::kRangeNegationFlag) == 0;
         while (rangeIndex != kRegexInvalidRange) {
             const Range& r = regex_.GetRange(rangeIndex);

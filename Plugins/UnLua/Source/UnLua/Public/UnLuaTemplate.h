@@ -17,9 +17,6 @@
 #include "CoreUObject.h"
 #include <type_traits>
 
-#include "Templates/ChooseClass.h"
-#include "Templates/RemoveCV.h"
-
 namespace UnLua
 {
 
@@ -83,7 +80,7 @@ namespace UnLua
     template <typename T> struct TArgTypeTraits
     {
         typedef typename TDecay<T>::Type RT;
-        typedef typename TChooseClass<TIsPrimitiveTypeOrPointer<RT>::Value, RT, std::remove_cv_t<T>>::Result Type;
+        typedef std::conditional_t<TIsPrimitiveTypeOrPointer<RT>::Value, RT, std::remove_cv_t<T>> Type;
     };
     
     

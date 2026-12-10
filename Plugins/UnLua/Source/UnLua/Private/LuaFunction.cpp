@@ -111,7 +111,7 @@ bool ULuaFunction::Override(UFunction* Function, UClass* Outer, FName NewName)
         LuaFunction->SetSuperStruct(Function);
 
 #if WITH_EDITOR
-    UMetaData::CopyMetadata(Function, LuaFunction);
+    FMetaData::CopyMetadata(Function, LuaFunction);
     Function->RemoveMetaData(NAME_CallInEditor);
 #endif
 

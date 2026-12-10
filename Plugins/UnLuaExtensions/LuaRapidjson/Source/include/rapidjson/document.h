@@ -360,7 +360,7 @@ struct GenericStringRef {
             GenericValue instead.
      */
 #endif
-    template<SizeType N>
+    template<RapidJson_SizeType N>
     GenericStringRef(const CharType (&str)[N]) RAPIDJSON_NOEXCEPT
         : s(str), length(N-1) {}
 
@@ -397,7 +397,7 @@ struct GenericStringRef {
         \note Constant complexity.
      */
 #endif
-    GenericStringRef(const CharType* str, SizeType len)
+    GenericStringRef(const CharType* str, RapidJson_SizeType len)
         : s(RAPIDJSON_LIKELY(str) ? str : emptyString), length(len) { RAPIDJSON_ASSERT(str != 0 || len == 0u); }
 
     GenericStringRef(const GenericStringRef& rhs) : s(rhs.s), length(rhs.length) {}
@@ -406,10 +406,10 @@ struct GenericStringRef {
     operator const Ch *() const { return s; }
 
     const Ch* const s; //!< plain CharType pointer
-    const SizeType length; //!< length of the string (excluding the trailing NULL terminator)
+    const RapidJson_SizeType length; //!< length of the string (excluding the trailing NULL terminator)
 
 private:
-    SizeType NotNullStrLen(const CharType* str) {
+    RapidJson_SizeType NotNullStrLen(const CharType* str) {
         RAPIDJSON_ASSERT(str != 0);
         return internal::StrLen(str);
     }
@@ -418,7 +418,7 @@ private:
     static const Ch emptyString[];
 
     //! Disallow construction from non-const array
-    template<SizeType N>
+    template<RapidJson_SizeType N>
     GenericStringRef(CharType (&str)[N]) /* = delete */;
     //! Copy assignment operator not permitted - immutable type
     GenericStringRef& operator=(const GenericStringRef& rhs) /* = delete */;
@@ -461,7 +461,7 @@ inline GenericStringRef<CharType> StringRef(const CharType* str) {
 */
 template<typename CharType>
 inline GenericStringRef<CharType> StringRef(const CharType* str, size_t length) {
-    return GenericStringRef<CharType>(str, SizeType(length));
+    return GenericStringRef<CharType>(str, RapidJson_SizeType(length));
 }
 
 #if RAPIDJSON_HAS_STDSTRING
@@ -479,7 +479,7 @@ inline GenericStringRef<CharType> StringRef(const CharType* str, size_t length) 
 */
 template<typename CharType>
 inline GenericStringRef<CharType> StringRef(const std::basic_string<CharType>& str) {
-    return GenericStringRef<CharType>(str.data(), SizeType(str.size()));
+    return GenericStringRef<CharType>(str.data(), RapidJson_SizeType(str.size()));
 }
 #endif
 
@@ -731,10 +731,10 @@ public:
     GenericValue(const GenericValue<Encoding,SourceAllocator>& rhs, Allocator& allocator, bool copyConstStrings = false) {
         switch (rhs.GetType()) {
         case kObjectType: {
-                SizeType count = rhs.data_.o.size;
+                RapidJson_SizeType count = rhs.data_.o.size;
                 Member* lm = reinterpret_cast<Member*>(allocator.Malloc(count * sizeof(Member)));
                 const typename GenericValue<Encoding,SourceAllocator>::Member* rm = rhs.GetMembersPointer();
-                for (SizeType i = 0; i < count; i++) {
+                for (RapidJson_SizeType i = 0; i < count; i++) {
                     new (&lm[i].name) GenericValue(rm[i].name, allocator, copyConstStrings);
                     new (&lm[i].value) GenericValue(rm[i].value, allocator, copyConstStrings);
                 }
@@ -744,10 +744,10 @@ public:
             }
             break;
         case kArrayType: {
-                SizeType count = rhs.data_.a.size;
+                RapidJson_SizeType count = rhs.data_.a.size;
                 GenericValue* le = reinterpret_cast<GenericValue*>(allocator.Malloc(count * sizeof(GenericValue)));
                 const GenericValue<Encoding,SourceAllocator>* re = rhs.GetElementsPointer();
-                for (SizeType i = 0; i < count; i++)
+                for (RapidJson_SizeType i = 0; i < count; i++)
                     new (&le[i]) GenericValue(re[i], allocator, copyConstStrings);
                 data_.f.flags = kArrayFlag;
                 data_.a.size = data_.a.capacity = count;
@@ -833,13 +833,13 @@ public:
     explicit GenericValue(float f) RAPIDJSON_NOEXCEPT : data_() { data_.n.d = static_cast<double>(f); data_.f.flags = kNumberDoubleFlag; }
 
     //! Constructor for constant string (i.e. do not make a copy of string)
-    GenericValue(const Ch* s, SizeType length) RAPIDJSON_NOEXCEPT : data_() { SetStringRaw(StringRef(s, length)); }
+    GenericValue(const Ch* s, RapidJson_SizeType length) RAPIDJSON_NOEXCEPT : data_() { SetStringRaw(StringRef(s, length)); }
 
     //! Constructor for constant string (i.e. do not make a copy of string)
     explicit GenericValue(StringRefType s) RAPIDJSON_NOEXCEPT : data_() { SetStringRaw(s); }
 
     //! Constructor for copy-string (i.e. do make a copy of string)
-    GenericValue(const Ch* s, SizeType length, Allocator& allocator) : data_() { SetStringRaw(StringRef(s, length), allocator); }
+    GenericValue(const Ch* s, RapidJson_SizeType length, Allocator& allocator) : data_() { SetStringRaw(StringRef(s, length), allocator); }
 
     //! Constructor for copy-string (i.e. do make a copy of string)
     GenericValue(const Ch*s, Allocator& allocator) : data_() { SetStringRaw(StringRef(s), allocator); }
@@ -1030,7 +1030,7 @@ public:
         case kArrayType:
             if (data_.a.size != rhs.data_.a.size)
                 return false;
-            for (SizeType i = 0; i < data_.a.size; i++)
+            for (RapidJson_SizeType i = 0; i < data_.a.size; i++)
                 if ((*this)[i] != rhs[i])
                     return false;
             return true;
@@ -1175,17 +1175,17 @@ public:
     GenericValue& SetObject() { this->~GenericValue(); new (this) GenericValue(kObjectType); return *this; }
 
     //! Get the number of members in the object.
-    SizeType MemberCount() const { RAPIDJSON_ASSERT(IsObject()); return data_.o.size; }
+    RapidJson_SizeType MemberCount() const { RAPIDJSON_ASSERT(IsObject()); return data_.o.size; }
 
     //! Get the capacity of object.
-    SizeType MemberCapacity() const { RAPIDJSON_ASSERT(IsObject()); return data_.o.capacity; }
+    RapidJson_SizeType MemberCapacity() const { RAPIDJSON_ASSERT(IsObject()); return data_.o.capacity; }
 
     //! Check whether the object is empty.
     bool ObjectEmpty() const { RAPIDJSON_ASSERT(IsObject()); return data_.o.size == 0; }
 
     //! Get a value from an object associated with the name.
     /*! \pre IsObject() == true
-        \tparam T Either \c Ch or \c const \c Ch (template used for disambiguation with \ref operator[](SizeType))
+        \tparam T Either \c Ch or \c const \c Ch (template used for disambiguation with \ref operator[](RapidJson_SizeType))
         \note In version 0.1x, if the member is not found, this function returns a null value. This makes issue 7.
         Since 0.2, if the name is not correct, it will assert.
         If user is unsure whether a member exists, user should use HasMember() first.
@@ -1254,7 +1254,7 @@ public:
         \return The value itself for fluent API.
         \note Linear time complexity.
     */
-    GenericValue& MemberReserve(SizeType newCapacity, Allocator &allocator) {
+    GenericValue& MemberReserve(RapidJson_SizeType newCapacity, Allocator &allocator) {
         RAPIDJSON_ASSERT(IsObject());
         if (newCapacity > data_.o.capacity) {
             SetMembersPointer(reinterpret_cast<Member*>(allocator.Realloc(GetMembersPointer(), data_.o.capacity * sizeof(Member), newCapacity * sizeof(Member))));
@@ -1597,7 +1597,7 @@ public:
         for (MemberIterator itr = pos; itr != last; ++itr)
             itr->~Member();
         std::memmove(static_cast<void*>(&*pos), &*last, static_cast<size_t>(MemberEnd() - last) * sizeof(Member));
-        data_.o.size -= static_cast<SizeType>(last - first);
+        data_.o.size -= static_cast<RapidJson_SizeType>(last - first);
         return pos;
     }
 
@@ -1639,10 +1639,10 @@ public:
     GenericValue& SetArray() { this->~GenericValue(); new (this) GenericValue(kArrayType); return *this; }
 
     //! Get the number of elements in array.
-    SizeType Size() const { RAPIDJSON_ASSERT(IsArray()); return data_.a.size; }
+    RapidJson_SizeType Size() const { RAPIDJSON_ASSERT(IsArray()); return data_.a.size; }
 
     //! Get the capacity of array.
-    SizeType Capacity() const { RAPIDJSON_ASSERT(IsArray()); return data_.a.capacity; }
+    RapidJson_SizeType Capacity() const { RAPIDJSON_ASSERT(IsArray()); return data_.a.capacity; }
 
     //! Check whether the array is empty.
     bool Empty() const { RAPIDJSON_ASSERT(IsArray()); return data_.a.size == 0; }
@@ -1664,12 +1664,12 @@ public:
         \param index Zero-based index of element.
         \see operator[](T*)
     */
-    GenericValue& operator[](SizeType index) {
+    GenericValue& operator[](RapidJson_SizeType index) {
         RAPIDJSON_ASSERT(IsArray());
         RAPIDJSON_ASSERT(index < data_.a.size);
         return GetElementsPointer()[index];
     }
-    const GenericValue& operator[](SizeType index) const { return const_cast<GenericValue&>(*this)[index]; }
+    const GenericValue& operator[](RapidJson_SizeType index) const { return const_cast<GenericValue&>(*this)[index]; }
 
     //! Element iterator
     /*! \pre IsArray() == true */
@@ -1690,7 +1690,7 @@ public:
         \return The value itself for fluent API.
         \note Linear time complexity.
     */
-    GenericValue& Reserve(SizeType newCapacity, Allocator &allocator) {
+    GenericValue& Reserve(RapidJson_SizeType newCapacity, Allocator &allocator) {
         RAPIDJSON_ASSERT(IsArray());
         if (newCapacity > data_.a.capacity) {
             SetElementsPointer(reinterpret_cast<GenericValue*>(allocator.Realloc(GetElementsPointer(), data_.a.capacity * sizeof(GenericValue), newCapacity * sizeof(GenericValue))));
@@ -1801,7 +1801,7 @@ public:
         for (ValueIterator itr = pos; itr != last; ++itr)
             itr->~GenericValue();
         std::memmove(static_cast<void*>(pos), last, static_cast<size_t>(End() - last) * sizeof(GenericValue));
-        data_.a.size -= static_cast<SizeType>(last - first);
+        data_.a.size -= static_cast<RapidJson_SizeType>(last - first);
         return pos;
     }
 
@@ -1854,7 +1854,7 @@ public:
     //! Get the length of string.
     /*! Since rapidjson permits "\\u0000" in the json string, strlen(v.GetString()) may not equal to v.GetStringLength().
     */
-    SizeType GetStringLength() const { RAPIDJSON_ASSERT(IsString()); return ((data_.f.flags & kInlineStrFlag) ? (data_.ss.GetLength()) : data_.s.length); }
+    RapidJson_SizeType GetStringLength() const { RAPIDJSON_ASSERT(IsString()); return ((data_.f.flags & kInlineStrFlag) ? (data_.ss.GetLength()) : data_.s.length); }
 
     //! Set this value as a string without copying source string.
     /*! This version has better performance with supplied length, and also support string containing null character.
@@ -1864,7 +1864,7 @@ public:
         \post IsString() == true && GetString() == s && GetStringLength() == length
         \see SetString(StringRefType)
     */
-    GenericValue& SetString(const Ch* s, SizeType length) { return SetString(StringRef(s, length)); }
+    GenericValue& SetString(const Ch* s, RapidJson_SizeType length) { return SetString(StringRef(s, length)); }
 
     //! Set this value as a string without copying source string.
     /*! \param s source string reference
@@ -1881,7 +1881,7 @@ public:
         \return The value itself for fluent API.
         \post IsString() == true && GetString() != s && strcmp(GetString(),s) == 0 && GetStringLength() == length
     */
-    GenericValue& SetString(const Ch* s, SizeType length, Allocator& allocator) { return SetString(StringRef(s, length), allocator); }
+    GenericValue& SetString(const Ch* s, RapidJson_SizeType length, Allocator& allocator) { return SetString(StringRef(s, length), allocator); }
 
     //! Set this value as a string by copying from source string.
     /*! \param s source string. 
@@ -2018,23 +2018,23 @@ private:
         kTypeMask = 0x07
     };
 
-    static const SizeType kDefaultArrayCapacity = RAPIDJSON_VALUE_DEFAULT_ARRAY_CAPACITY;
-    static const SizeType kDefaultObjectCapacity = RAPIDJSON_VALUE_DEFAULT_OBJECT_CAPACITY;
+    static const RapidJson_SizeType kDefaultArrayCapacity = RAPIDJSON_VALUE_DEFAULT_ARRAY_CAPACITY;
+    static const RapidJson_SizeType kDefaultObjectCapacity = RAPIDJSON_VALUE_DEFAULT_OBJECT_CAPACITY;
 
     struct Flag {
 #if RAPIDJSON_48BITPOINTER_OPTIMIZATION
-        char payload[sizeof(SizeType) * 2 + 6];     // 2 x SizeType + lower 48-bit pointer
+        char payload[sizeof(RapidJson_SizeType) * 2 + 6];     // 2 x RapidJson_SizeType + lower 48-bit pointer
 #elif RAPIDJSON_64BIT
-        char payload[sizeof(SizeType) * 2 + sizeof(void*) + 6]; // 6 padding bytes
+        char payload[sizeof(RapidJson_SizeType) * 2 + sizeof(void*) + 6]; // 6 padding bytes
 #else
-        char payload[sizeof(SizeType) * 2 + sizeof(void*) + 2]; // 2 padding bytes
+        char payload[sizeof(RapidJson_SizeType) * 2 + sizeof(void*) + 2]; // 2 padding bytes
 #endif
         uint16_t flags;
     };
 
     struct String {
-        SizeType length;
-        SizeType hashcode;  //!< reserved
+        RapidJson_SizeType length;
+        RapidJson_SizeType hashcode;  //!< reserved
         const Ch* str;
     };  // 12 bytes in 32-bit mode, 16 bytes in 64-bit mode
 
@@ -2050,9 +2050,9 @@ private:
         enum { MaxChars = sizeof(static_cast<Flag*>(0)->payload) / sizeof(Ch), MaxSize = MaxChars - 1, LenPos = MaxSize };
         Ch str[MaxChars];
 
-        inline static bool Usable(SizeType len) { return                       (MaxSize >= len); }
-        inline void     SetLength(SizeType len) { str[LenPos] = static_cast<Ch>(MaxSize -  len); }
-        inline SizeType GetLength() const       { return  static_cast<SizeType>(MaxSize -  str[LenPos]); }
+        inline static bool Usable(RapidJson_SizeType len) { return                       (MaxSize >= len); }
+        inline void     SetLength(RapidJson_SizeType len) { str[LenPos] = static_cast<Ch>(MaxSize -  len); }
+        inline RapidJson_SizeType GetLength() const       { return  static_cast<RapidJson_SizeType>(MaxSize -  str[LenPos]); }
     };  // at most as many bytes as "String" above => 12 bytes in 32-bit mode, 16 bytes in 64-bit mode
 
     // By using proper binary layout, retrieval of different integer types do not need conversions.
@@ -2082,14 +2082,14 @@ private:
     };  // 8 bytes
 
     struct ObjectData {
-        SizeType size;
-        SizeType capacity;
+        RapidJson_SizeType size;
+        RapidJson_SizeType capacity;
         Member* members;
     };  // 12 bytes in 32-bit mode, 16 bytes in 64-bit mode
 
     struct ArrayData {
-        SizeType size;
-        SizeType capacity;
+        RapidJson_SizeType size;
+        RapidJson_SizeType capacity;
         GenericValue* elements;
     };  // 12 bytes in 32-bit mode, 16 bytes in 64-bit mode
 
@@ -2110,7 +2110,7 @@ private:
     RAPIDJSON_FORCEINLINE Member* SetMembersPointer(Member* members) { return RAPIDJSON_SETPOINTER(Member, data_.o.members, members); }
 
     // Initialize this value as array with initial data, without calling destructor.
-    void SetArrayRaw(GenericValue* values, SizeType count, Allocator& allocator) {
+    void SetArrayRaw(GenericValue* values, RapidJson_SizeType count, Allocator& allocator) {
         data_.f.flags = kArrayFlag;
         if (count) {
             GenericValue* e = static_cast<GenericValue*>(allocator.Malloc(count * sizeof(GenericValue)));
@@ -2123,7 +2123,7 @@ private:
     }
 
     //! Initialize this value as object with initial data, without calling destructor.
-    void SetObjectRaw(Member* members, SizeType count, Allocator& allocator) {
+    void SetObjectRaw(Member* members, RapidJson_SizeType count, Allocator& allocator) {
         data_.f.flags = kObjectFlag;
         if (count) {
             Member* m = static_cast<Member*>(allocator.Malloc(count * sizeof(Member)));
@@ -2171,8 +2171,8 @@ private:
         RAPIDJSON_ASSERT(IsString());
         RAPIDJSON_ASSERT(rhs.IsString());
 
-        const SizeType len1 = GetStringLength();
-        const SizeType len2 = rhs.GetStringLength();
+        const RapidJson_SizeType len1 = GetStringLength();
+        const RapidJson_SizeType len2 = rhs.GetStringLength();
         if(len1 != len2) { return false; }
 
         const Ch* const str1 = GetString();
@@ -2521,7 +2521,7 @@ public:
     bool Uint64(uint64_t i) { new (stack_.template Push<ValueType>()) ValueType(i); return true; }
     bool Double(double d) { new (stack_.template Push<ValueType>()) ValueType(d); return true; }
 
-    bool RawNumber(const Ch* str, SizeType length, bool copy) { 
+    bool RawNumber(const Ch* str, RapidJson_SizeType length, bool copy) { 
         if (copy) 
             new (stack_.template Push<ValueType>()) ValueType(str, length, GetAllocator());
         else
@@ -2529,7 +2529,7 @@ public:
         return true;
     }
 
-    bool String(const Ch* str, SizeType length, bool copy) { 
+    bool String(const Ch* str, RapidJson_SizeType length, bool copy) { 
         if (copy) 
             new (stack_.template Push<ValueType>()) ValueType(str, length, GetAllocator());
         else
@@ -2539,9 +2539,9 @@ public:
 
     bool StartObject() { new (stack_.template Push<ValueType>()) ValueType(kObjectType); return true; }
     
-    bool Key(const Ch* str, SizeType length, bool copy) { return String(str, length, copy); }
+    bool Key(const Ch* str, RapidJson_SizeType length, bool copy) { return String(str, length, copy); }
 
-    bool EndObject(SizeType memberCount) {
+    bool EndObject(RapidJson_SizeType memberCount) {
         typename ValueType::Member* members = stack_.template Pop<typename ValueType::Member>(memberCount);
         stack_.template Top<ValueType>()->SetObjectRaw(members, memberCount, GetAllocator());
         return true;
@@ -2549,7 +2549,7 @@ public:
 
     bool StartArray() { new (stack_.template Push<ValueType>()) ValueType(kArrayType); return true; }
     
-    bool EndArray(SizeType elementCount) {
+    bool EndArray(RapidJson_SizeType elementCount) {
         ValueType* elements = stack_.template Pop<ValueType>(elementCount);
         stack_.template Top<ValueType>()->SetArrayRaw(elements, elementCount, GetAllocator());
         return true;
@@ -2609,14 +2609,14 @@ public:
     GenericArray& operator=(const GenericArray& rhs) { value_ = rhs.value_; return *this; }
     ~GenericArray() {}
 
-    SizeType Size() const { return value_.Size(); }
-    SizeType Capacity() const { return value_.Capacity(); }
+    RapidJson_SizeType Size() const { return value_.Size(); }
+    RapidJson_SizeType Capacity() const { return value_.Capacity(); }
     bool Empty() const { return value_.Empty(); }
     void Clear() const { value_.Clear(); }
-    ValueType& operator[](SizeType index) const {  return value_[index]; }
+    ValueType& operator[](RapidJson_SizeType index) const {  return value_[index]; }
     ValueIterator Begin() const { return value_.Begin(); }
     ValueIterator End() const { return value_.End(); }
-    GenericArray Reserve(SizeType newCapacity, AllocatorType &allocator) const { value_.Reserve(newCapacity, allocator); return *this; }
+    GenericArray Reserve(RapidJson_SizeType newCapacity, AllocatorType &allocator) const { value_.Reserve(newCapacity, allocator); return *this; }
     GenericArray PushBack(ValueType& value, AllocatorType& allocator) const { value_.PushBack(value, allocator); return *this; }
 #if RAPIDJSON_HAS_CXX11_RVALUE_REFS
     GenericArray PushBack(ValueType&& value, AllocatorType& allocator) const { value_.PushBack(value, allocator); return *this; }
@@ -2664,8 +2664,8 @@ public:
     GenericObject& operator=(const GenericObject& rhs) { value_ = rhs.value_; return *this; }
     ~GenericObject() {}
 
-    SizeType MemberCount() const { return value_.MemberCount(); }
-    SizeType MemberCapacity() const { return value_.MemberCapacity(); }
+    RapidJson_SizeType MemberCount() const { return value_.MemberCount(); }
+    RapidJson_SizeType MemberCapacity() const { return value_.MemberCapacity(); }
     bool ObjectEmpty() const { return value_.ObjectEmpty(); }
     template <typename T> ValueType& operator[](T* name) const { return value_[name]; }
     template <typename SourceAllocator> ValueType& operator[](const GenericValue<EncodingType, SourceAllocator>& name) const { return value_[name]; }
@@ -2674,7 +2674,7 @@ public:
 #endif
     MemberIterator MemberBegin() const { return value_.MemberBegin(); }
     MemberIterator MemberEnd() const { return value_.MemberEnd(); }
-    GenericObject MemberReserve(SizeType newCapacity, AllocatorType &allocator) const { value_.MemberReserve(newCapacity, allocator); return *this; }
+    GenericObject MemberReserve(RapidJson_SizeType newCapacity, AllocatorType &allocator) const { value_.MemberReserve(newCapacity, allocator); return *this; }
     bool HasMember(const Ch* name) const { return value_.HasMember(name); }
 #if RAPIDJSON_HAS_STDSTRING
     bool HasMember(const std::basic_string<Ch>& name) const { return value_.HasMember(name); }

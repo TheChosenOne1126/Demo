@@ -8,8 +8,9 @@ public class DemoTarget : TargetRules
 	public DemoTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
+		BuildEnvironment = TargetBuildEnvironment.Unique;
 		DefaultBuildSettings = BuildSettingsVersion.V5;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_5;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		ExtraModuleNames.Add("Demo");
 		bWithPushModel = true;
 	}

@@ -359,18 +359,18 @@
 #ifndef RAPIDJSON_NO_SIZETYPEDEFINE
 /*! \def RAPIDJSON_NO_SIZETYPEDEFINE
     \ingroup RAPIDJSON_CONFIG
-    \brief User-provided \c SizeType definition.
+    \brief User-provided \c RapidJson_SizeType definition.
 
     In order to avoid using 32-bit size types for indexing strings and arrays,
-    define this preprocessor symbol and provide the type rapidjson::SizeType
+    define this preprocessor symbol and provide the type rapidjson::RapidJson_SizeType
     before including RapidJSON:
     \code
     #define RAPIDJSON_NO_SIZETYPEDEFINE
-    namespace rapidjson { typedef ::std::size_t SizeType; }
+    namespace rapidjson { typedef ::std::size_t RapidJson_SizeType; }
     #include "rapidjson/..."
     \endcode
 
-    \see rapidjson::SizeType
+    \see rapidjson::RapidJson_SizeType
 */
 #ifdef RAPIDJSON_DOXYGEN_RUNNING
 #define RAPIDJSON_NO_SIZETYPEDEFINE
@@ -378,10 +378,10 @@
 RAPIDJSON_NAMESPACE_BEGIN
 //! Size type (for string lengths, array sizes, etc.)
 /*! RapidJSON uses 32-bit array/string indices even on 64-bit platforms,
-    instead of using \c size_t. Users may override the SizeType by defining
+    instead of using \c size_t. Users may override the RapidJson_SizeType by defining
     \ref RAPIDJSON_NO_SIZETYPEDEFINE.
 */
-typedef unsigned SizeType;
+typedef unsigned RapidJson_SizeType;
 RAPIDJSON_NAMESPACE_END
 #endif
 

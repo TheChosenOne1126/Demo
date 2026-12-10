@@ -28,31 +28,31 @@ namespace internal {
     \note This has the same semantics as strlen(), the return value is not number of Unicode codepoints.
 */
 template <typename Ch>
-inline SizeType StrLen(const Ch* s) {
+inline RapidJson_SizeType StrLen(const Ch* s) {
     RAPIDJSON_ASSERT(s != 0);
     const Ch* p = s;
     while (*p) ++p;
-    return SizeType(p - s);
+    return RapidJson_SizeType(p - s);
 }
 
 template <>
-inline SizeType StrLen(const char* s) {
-    return SizeType(std::strlen(s));
+inline RapidJson_SizeType StrLen(const char* s) {
+    return RapidJson_SizeType(std::strlen(s));
 }
 
 template <>
-inline SizeType StrLen(const wchar_t* s) {
-    return SizeType(std::wcslen(s));
+inline RapidJson_SizeType StrLen(const wchar_t* s) {
+    return RapidJson_SizeType(std::wcslen(s));
 }
 
 //! Returns number of code points in a encoded string.
 template<typename Encoding>
-bool CountStringCodePoint(const typename Encoding::Ch* s, SizeType length, SizeType* outCount) {
+bool CountStringCodePoint(const typename Encoding::Ch* s, RapidJson_SizeType length, RapidJson_SizeType* outCount) {
     RAPIDJSON_ASSERT(s != 0);
     RAPIDJSON_ASSERT(outCount != 0);
     GenericStringStream<Encoding> is(s);
     const typename Encoding::Ch* end = s + length;
-    SizeType count = 0;
+    RapidJson_SizeType count = 0;
     while (is.src_ < end) {
         unsigned codepoint;
         if (!Encoding::Decode(is, &codepoint))

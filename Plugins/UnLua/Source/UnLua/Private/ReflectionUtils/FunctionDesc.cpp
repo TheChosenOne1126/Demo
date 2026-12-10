@@ -384,7 +384,7 @@ void FFunctionDesc::BroadcastMulticastDelegate(lua_State *L, int32 NumParams, in
 
     FFlagArray CleanupFlags;
     void *Params = PreCall(L, NumParams, FirstParamIndex, CleanupFlags);
-    ScriptDelegate->ProcessMulticastDelegate<UObject>(Params);
+    ScriptDelegate->ProcessDelegate<UObject>(Params);
     PostCall(L, NumParams, FirstParamIndex, Params, CleanupFlags);      // !!! have no return values for multi-cast delegates
 }
 

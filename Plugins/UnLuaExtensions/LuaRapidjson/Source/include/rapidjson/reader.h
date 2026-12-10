@@ -177,13 +177,13 @@ concept Handler {
     bool Uint64(uint64_t i);
     bool Double(double d);
     /// enabled via kParseNumbersAsStringsFlag, string is not null-terminated (use length)
-    bool RawNumber(const Ch* str, SizeType length, bool copy);
-    bool String(const Ch* str, SizeType length, bool copy);
+    bool RawNumber(const Ch* str, RapidJson_SizeType length, bool copy);
+    bool String(const Ch* str, RapidJson_SizeType length, bool copy);
     bool StartObject();
-    bool Key(const Ch* str, SizeType length, bool copy);
-    bool EndObject(SizeType memberCount);
+    bool Key(const Ch* str, RapidJson_SizeType length, bool copy);
+    bool EndObject(RapidJson_SizeType memberCount);
     bool StartArray();
-    bool EndArray(SizeType elementCount);
+    bool EndArray(RapidJson_SizeType elementCount);
 };
 \endcode
 */
@@ -209,13 +209,13 @@ struct BaseReaderHandler {
     bool Uint64(uint64_t) { return static_cast<Override&>(*this).Default(); }
     bool Double(double) { return static_cast<Override&>(*this).Default(); }
     /// enabled via kParseNumbersAsStringsFlag, string is not null-terminated (use length)
-    bool RawNumber(const Ch* str, SizeType len, bool copy) { return static_cast<Override&>(*this).String(str, len, copy); }
-    bool String(const Ch*, SizeType, bool) { return static_cast<Override&>(*this).Default(); }
+    bool RawNumber(const Ch* str, RapidJson_SizeType len, bool copy) { return static_cast<Override&>(*this).String(str, len, copy); }
+    bool String(const Ch*, RapidJson_SizeType, bool) { return static_cast<Override&>(*this).Default(); }
     bool StartObject() { return static_cast<Override&>(*this).Default(); }
-    bool Key(const Ch* str, SizeType len, bool copy) { return static_cast<Override&>(*this).String(str, len, copy); }
-    bool EndObject(SizeType) { return static_cast<Override&>(*this).Default(); }
+    bool Key(const Ch* str, RapidJson_SizeType len, bool copy) { return static_cast<Override&>(*this).String(str, len, copy); }
+    bool EndObject(RapidJson_SizeType) { return static_cast<Override&>(*this).Default(); }
     bool StartArray() { return static_cast<Override&>(*this).Default(); }
-    bool EndArray(SizeType) { return static_cast<Override&>(*this).Default(); }
+    bool EndArray(RapidJson_SizeType) { return static_cast<Override&>(*this).Default(); }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -753,7 +753,7 @@ private:
             return;
         }
 
-        for (SizeType memberCount = 0;;) {
+        for (RapidJson_SizeType memberCount = 0;;) {
             if (RAPIDJSON_UNLIKELY(is.Peek() != '"'))
                 RAPIDJSON_PARSE_ERROR(kParseErrorObjectMissName, is.Tell());
 
@@ -821,7 +821,7 @@ private:
             return;
         }
 
-        for (SizeType elementCount = 0;;) {
+        for (RapidJson_SizeType elementCount = 0;;) {
             ParseValue<parseFlags>(is, handler);
             RAPIDJSON_PARSE_ERROR_EARLY_RETURN_VOID;
 
@@ -935,7 +935,7 @@ private:
             ++length_;
         }
 
-        RAPIDJSON_FORCEINLINE void* Push(SizeType count) {
+        RAPIDJSON_FORCEINLINE void* Push(RapidJson_SizeType count) {
             length_ += count;
             return stack_.template Push<Ch>(count);
         }
@@ -951,7 +951,7 @@ private:
         StackStream& operator=(const StackStream&);
 
         internal::Stack<StackAllocator>& stack_;
-        SizeType length_;
+        RapidJson_SizeType length_;
     };
 
     // Parse string and generate String event. Different code paths for kParseInsituFlag.
@@ -971,13 +971,13 @@ private:
             size_t length = s.PutEnd(head) - 1;
             RAPIDJSON_ASSERT(length <= 0xFFFFFFFF);
             const typename TargetEncoding::Ch* const str = reinterpret_cast<typename TargetEncoding::Ch*>(head);
-            success = (isKey ? handler.Key(str, SizeType(length), false) : handler.String(str, SizeType(length), false));
+            success = (isKey ? handler.Key(str, RapidJson_SizeType(length), false) : handler.String(str, RapidJson_SizeType(length), false));
         }
         else {
             StackStream<typename TargetEncoding::Ch> stackStream(stack_);
             ParseStringToStream<parseFlags, SourceEncoding, TargetEncoding>(s, stackStream);
             RAPIDJSON_PARSE_ERROR_EARLY_RETURN_VOID;
-            SizeType length = static_cast<SizeType>(stackStream.Length()) - 1;
+            RapidJson_SizeType length = static_cast<RapidJson_SizeType>(stackStream.Length()) - 1;
             const typename TargetEncoding::Ch* const str = stackStream.Pop();
             success = (isKey ? handler.Key(str, length, true) : handler.String(str, length, true));
         }
@@ -1095,13 +1095,13 @@ private:
             const __m128i x = _mm_or_si128(_mm_or_si128(t1, t2), t3);
             unsigned short r = static_cast<unsigned short>(_mm_movemask_epi8(x));
             if (RAPIDJSON_UNLIKELY(r != 0)) {   // some of characters is escaped
-                SizeType length;
+                RapidJson_SizeType length;
     #ifdef _MSC_VER         // Find the index of first escaped
                 unsigned long offset;
                 _BitScanForward(&offset, r);
                 length = offset;
     #else
-                length = static_cast<SizeType>(__builtin_ffs(r) - 1);
+                length = static_cast<RapidJson_SizeType>(__builtin_ffs(r) - 1);
     #endif
                 if (length != 0) {
                     char* q = reinterpret_cast<char*>(os.Push(length));
@@ -1253,7 +1253,7 @@ private:
             uint64_t low = vgetq_lane_u64(vreinterpretq_u64_u8(x), 0);   // extract
             uint64_t high = vgetq_lane_u64(vreinterpretq_u64_u8(x), 1);  // extract
 
-            SizeType length = 0;
+            RapidJson_SizeType length = 0;
             bool escaped = false;
             if (low == 0) {
                 if (high != 0) {
@@ -1323,7 +1323,7 @@ private:
             uint64_t low = vgetq_lane_u64(vreinterpretq_u64_u8(x), 0);   // extract
             uint64_t high = vgetq_lane_u64(vreinterpretq_u64_u8(x), 1);  // extract
 
-            SizeType length = 0;
+            RapidJson_SizeType length = 0;
             bool escaped = false;
             if (low == 0) {
                 if (high != 0) {
@@ -1680,10 +1680,10 @@ private:
                 RAPIDJSON_ASSERT(length <= 0xFFFFFFFF);
                 // unable to insert the \0 character here, it will erase the comma after this number
                 const typename TargetEncoding::Ch* const str = reinterpret_cast<typename TargetEncoding::Ch*>(head);
-                cont = handler.RawNumber(str, SizeType(length), false);
+                cont = handler.RawNumber(str, RapidJson_SizeType(length), false);
             }
             else {
-                SizeType numCharsToCopy = static_cast<SizeType>(s.Length());
+                RapidJson_SizeType numCharsToCopy = static_cast<RapidJson_SizeType>(s.Length());
                 StringStream srcStream(s.Pop());
                 StackStream<typename TargetEncoding::Ch> dstStream(stack_);
                 while (numCharsToCopy--) {
@@ -1691,8 +1691,8 @@ private:
                 }
                 dstStream.Put('\0');
                 const typename TargetEncoding::Ch* str = dstStream.Pop();
-                const SizeType length = static_cast<SizeType>(dstStream.Length()) - 1;
-                cont = handler.RawNumber(str, SizeType(length), true);
+                const RapidJson_SizeType length = static_cast<RapidJson_SizeType>(dstStream.Length()) - 1;
+                cont = handler.RawNumber(str, RapidJson_SizeType(length), true);
             }
         }
         else {
@@ -2016,9 +2016,9 @@ private:
             else if (src == IterativeParsingKeyValueDelimiterState)
                 n = IterativeParsingMemberValueState;
             // Push current state.
-            *stack_.template Push<SizeType>(1) = n;
+            *stack_.template Push<RapidJson_SizeType>(1) = n;
             // Initialize and push the member/element count.
-            *stack_.template Push<SizeType>(1) = 0;
+            *stack_.template Push<RapidJson_SizeType>(1) = 0;
             // Call handler
             bool hr = (dst == IterativeParsingObjectInitialState) ? handler.StartObject() : handler.StartArray();
             // On handler short circuits the parsing.
@@ -2064,7 +2064,7 @@ private:
         case IterativeParsingElementDelimiterState:
             is.Take();
             // Update member/element count.
-            *stack_.template Top<SizeType>() = *stack_.template Top<SizeType>() + 1;
+            *stack_.template Top<RapidJson_SizeType>() = *stack_.template Top<RapidJson_SizeType>() + 1;
             return dst;
 
         case IterativeParsingObjectFinishState:
@@ -2075,12 +2075,12 @@ private:
                 return IterativeParsingErrorState;
             }
             // Get member count.
-            SizeType c = *stack_.template Pop<SizeType>(1);
+            RapidJson_SizeType c = *stack_.template Pop<RapidJson_SizeType>(1);
             // If the object is not empty, count the last member.
             if (src == IterativeParsingMemberValueState)
                 ++c;
             // Restore the state.
-            IterativeParsingState n = static_cast<IterativeParsingState>(*stack_.template Pop<SizeType>(1));
+            IterativeParsingState n = static_cast<IterativeParsingState>(*stack_.template Pop<RapidJson_SizeType>(1));
             // Transit to Finish state if this is the topmost scope.
             if (n == IterativeParsingStartState)
                 n = IterativeParsingFinishState;
@@ -2105,12 +2105,12 @@ private:
                 return IterativeParsingErrorState;
             }
             // Get element count.
-            SizeType c = *stack_.template Pop<SizeType>(1);
+            RapidJson_SizeType c = *stack_.template Pop<RapidJson_SizeType>(1);
             // If the array is not empty, count the last element.
             if (src == IterativeParsingElementState)
                 ++c;
             // Restore the state.
-            IterativeParsingState n = static_cast<IterativeParsingState>(*stack_.template Pop<SizeType>(1));
+            IterativeParsingState n = static_cast<IterativeParsingState>(*stack_.template Pop<RapidJson_SizeType>(1));
             // Transit to Finish state if this is the topmost scope.
             if (n == IterativeParsingStartState)
                 n = IterativeParsingFinishState;
