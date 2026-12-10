@@ -305,9 +305,9 @@ namespace UnLua
         }
         else if (const auto Enum = Cast<UEnum>(Field))
         {
-            const auto EnumProperty = new FEnumProperty(PropertyCollector, NAME_None, RF_Transient);
+            const auto EnumProperty = new FEnumProperty(PropertyCollector, NAME_None);
             EnumProperty->SetEnum(Enum);
-            const auto UnderlyingProperty = new FByteProperty(EnumProperty, TEXT("UnderlyingType"), RF_Transient);
+            const auto UnderlyingProperty = new FByteProperty(EnumProperty, TEXT("UnderlyingType"));
             Property = EnumProperty;
             Property->AddCppProperty(UnderlyingProperty);
             Property->SetElementSize(UnderlyingProperty->GetElementSize());

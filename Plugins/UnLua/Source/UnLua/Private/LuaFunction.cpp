@@ -19,7 +19,7 @@
 #include "UnLuaModule.h"
 #include "ReflectionUtils/PropertyDesc.h"
 
-static constexpr auto RenameFlags = REN_DontCreateRedirectors | REN_DoNotDirty | REN_ForceNoResetLoaders | REN_NonTransactional;
+static constexpr auto RenameFlags = REN_DontCreateRedirectors | REN_DoNotDirty | REN_AllowPackageLinkerMismatch | REN_NonTransactional;
 static auto OverriddenSuffix = FUTF8ToTCHAR("__Overridden");
 
 #if WITH_EDITOR

@@ -83,7 +83,7 @@ namespace UnLua
 
             FUnLuaEditorCommands::Register();
 
-            FCoreDelegates::OnPostEngineInit.AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
+            FCoreDelegates::GetOnPostEngineInit().AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
 
             MainMenuToolbar = MakeShareable(new FMainMenuToolbar);
             BlueprintToolbar = MakeShareable(new FBlueprintToolbar);
@@ -115,7 +115,7 @@ namespace UnLua
             }
 
             FUnLuaEditorCommands::Unregister();
-            FCoreDelegates::OnPostEngineInit.RemoveAll(this);
+            FCoreDelegates::GetOnPostEngineInit().RemoveAll(this);
             UnregisterSettings();
 
 #if ENGINE_MAJOR_VERSION > 4
@@ -219,7 +219,7 @@ namespace UnLua
                     return true;
                 SuspendedPackages.Add(Package, Class);
                 return false;
-            }, false);
+            }, EGetObjectsFlags::None);
 
             for (const auto Pair : SuspendedPackages)
                 ULuaFunction::SuspendOverrides(Pair.Value);
