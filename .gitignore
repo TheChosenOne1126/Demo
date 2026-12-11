@@ -81,3 +81,5 @@ DerivedDataCache/*
 Plugins/UnLua/Source/UnLuaDefaultParamCollector/obj
 Plugins/UnLua/Source/UnLuaDefaultParamCollector/bin
 Content/Script/.vscode/launch.json
+Plugins/UnLua/Source/UnLuaDefaultParamCollectorUbtPlugin/uatobj
+Plugins/UnLua/Source/UnLuaDefaultParamCollectorUbtPlugin/obj
